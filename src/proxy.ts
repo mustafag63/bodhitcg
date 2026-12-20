@@ -1,9 +1,39 @@
 import createMiddleware from "next-intl/middleware";
+import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
+import { isValidToken, SESSION_COOKIE } from "./lib/auth/token";
 
-export default createMiddleware(routing);
+const publicSite = createMiddleware(routing);
+
+/** First gate. Every admin page and server action also checks the session itself. */
+async function admin(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const { SESSION_SECRET: sessionSecret, ADMIN_PASSWORD: adminPassword } = process.env;
+  const signedIn =
+    !!sessionSecret &&
+    !!adminPassword &&
+    (await isValidToken(request.cookies.get(SESSION_COOKIE)?.value, { sessionSecret, adminPassword }));
+  const onLogin = pathname === "/admin/login";
+
+  if (signedIn && onLogin) return NextResponse.redirect(new URL("/admin", request.url));
+  if (signedIn || onLogin) return NextResponse.next();
+
+  const login = new URL("/admin/login", request.url);
+  if (pathname !== "/admin") login.searchParams.set("next", pathname + search);
+  return NextResponse.redirect(login);
+}
+
+export default function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  return pathname === "/admin" || pathname.startsWith("/admin/")
+    ? admin(request)
+    : publicSite(request);
+}
 
 export const config = {
-  // Everything except the API, the admin, Next.js internals and files with an extension.
-  matcher: "/((?!api(?:/|$)|admin(?:/|$)|_next|_vercel|.*\\..*).*)",
+  matcher: [
+    "/admin/:path*",
+    // Everything except the API, Next.js internals and files with an extension.
+    "/((?!api(?:/|$)|_next|_vercel|.*\\..*).*)",
+  ],
 };

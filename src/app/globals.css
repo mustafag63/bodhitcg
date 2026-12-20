@@ -1,4 +1,9 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+
+/* Only the public site, so visitors never download admin styles. */
+@source "./**/*.tsx";
+@source "../components/public/**/*.tsx";
+@source not "./admin";
 
 @theme inline {
   --color-ink: #0e0f12;

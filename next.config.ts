@@ -1,10 +1,19 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+const supabaseHost = process.env.SUPABASE_URL && new URL(process.env.SUPABASE_URL).hostname;
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Lets a phone on the same wifi open the development server. Not used in production.
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
+  images: {
+    remotePatterns: supabaseHost
+      ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/jerseys/**" }]
+      : [],
+  },
   experimental: {
     // The public site and the admin have separate root layouts, so they need a shared 404.
     globalNotFound: true,

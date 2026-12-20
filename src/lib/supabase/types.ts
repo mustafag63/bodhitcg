@@ -285,7 +285,9 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "register_login_attempt":
+{ Args: { "p_ip_hash": string,"p_per_ip": number,"p_site_wide": number,"p_window": string }; Returns: boolean
+                           }
           }
           Enums: {
             [_ in never]: never

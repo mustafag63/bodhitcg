@@ -17,4 +17,10 @@ export const env = {
   get supabaseSecretKey() {
     return required("SUPABASE_SECRET_KEY");
   },
+  get adminPassword() {
+    return required("ADMIN_PASSWORD");
+  },
+  get sessionSecret() {
+    return required("SESSION_SECRET");
+  },
 };
