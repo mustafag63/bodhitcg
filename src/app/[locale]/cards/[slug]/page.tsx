@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { EditLink } from "@/components/public/edit-link";
 import { Gallery } from "@/components/public/gallery";
 import { InstagramButton } from "@/components/public/instagram-button";
 import { LanguageFlag } from "@/components/public/language-flag";
@@ -104,6 +105,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/cards
               {t(product.status)}
             </p>
           )}
+          <EditLink href={`/admin/products/${product.id}`} label="Edit product" className="mb-4 flex w-fit" />
           <h1 className="text-balance break-words display text-3xl sm:text-5xl">{product.name}</h1>
           {(product.set || product.number) && (
             <p className="mt-2 flex flex-wrap gap-x-3 text-lg text-muted">

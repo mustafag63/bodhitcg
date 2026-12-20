@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { EditLink } from "@/components/public/edit-link";
 import { localizedText, RichText } from "@/components/public/rich-text";
 import { localized } from "@/lib/format";
 import { shareMeta } from "@/lib/share-meta";
@@ -36,6 +37,7 @@ export default async function OwnPage({ params }: PageProps<"/[locale]/[page]">)
 
   return (
     <article className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+      <EditLink href={`/admin/pages/${page.id}`} label="Edit page" className="mb-4" />
       <h1 className="display max-w-[20ch] text-balance break-words text-4xl sm:text-5xl">
         {localized(locale, page.title_nl, page.title_en)}
       </h1>

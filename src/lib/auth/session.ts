@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { env } from "@/lib/env";
 import { adminDb } from "@/lib/supabase/admin";
+import { EDITOR_HINT } from "./editor-hint";
 import { createToken, isValidToken, SESSION_COOKIE, SESSION_SECONDS } from "./token";
 
 const ATTEMPTS_PER_IP = 5;
@@ -20,18 +21,22 @@ export async function requireAdmin(): Promise<void> {
 }
 
 export async function startSession(): Promise<void> {
-  (await cookies()).set(SESSION_COOKIE, await createToken(env), {
-    httpOnly: true,
+  const jar = await cookies();
+  const options = {
     // "pnpm dev" runs over plain http, where a phone would refuse a secure cookie.
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
     path: "/",
     maxAge: SESSION_SECONDS,
-  });
+  } as const;
+  jar.set(SESSION_COOKIE, await createToken(env), { ...options, httpOnly: true });
+  jar.set(EDITOR_HINT, "1", options);
 }
 
 export async function endSession(): Promise<void> {
-  (await cookies()).delete(SESSION_COOKIE);
+  const jar = await cookies();
+  jar.delete(SESSION_COOKIE);
+  jar.delete(EDITOR_HINT);
 }
 
 /** Vercel sets this header itself. Addresses are stored only as a keyed hash. */

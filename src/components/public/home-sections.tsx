@@ -7,6 +7,7 @@ import { localized } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import { categoryHref, type ResolvedLink, resolveLink } from "@/lib/links";
 import { getHome, getNow, getProducts, getSite } from "@/lib/site-data";
+import { EditLink } from "./edit-link";
 import { ProductCard } from "./product-card";
 import { localizedText, RichText } from "./rich-text";
 import { Slides } from "./slides";
@@ -30,22 +31,33 @@ async function buttonOf(row: { button_nl: string; button_en: string; link: unkno
 
 export async function HomeSections() {
   const { sections, slides } = await getHome();
-  return sections.map((section, i) => {
-    const props = { section, first: i === 0 };
-    switch (section.type) {
-      case "hero":
-        return <Hero key={section.id} slides={slides} first={props.first} />;
-      case "new_in":
-      case "featured":
-        return <ProductShelf key={section.id} {...props} />;
-      case "category_tiles":
-        return <CategoryTiles key={section.id} {...props} />;
-      case "contact":
-        return <Contact key={section.id} {...props} />;
-      default:
-        return <TextSection key={section.id} {...props} />;
-    }
-  });
+  return sections.map((section, i) => (
+    <div key={section.id} className="relative">
+      <HomeSection section={section} slides={slides} first={i === 0} />
+      {/* A section without content draws nothing. Then this is the first thing here, and it hides too. */}
+      <EditLink
+        href={section.type === "hero" ? "/admin/homepage" : `/admin/homepage/sections/${section.id}`}
+        label={section.type === "hero" ? "Edit slides" : "Edit section"}
+        className="absolute left-4 top-0.5 z-10 first:hidden sm:left-6"
+      />
+    </div>
+  ));
+}
+
+function HomeSection({ section, slides, first }: { section: Section; slides: Home["slides"]; first: boolean }) {
+  switch (section.type) {
+    case "hero":
+      return <Hero slides={slides} first={first} />;
+    case "new_in":
+    case "featured":
+      return <ProductShelf section={section} first={first} />;
+    case "category_tiles":
+      return <CategoryTiles section={section} />;
+    case "contact":
+      return <Contact section={section} />;
+    default:
+      return <TextSection section={section} />;
+  }
 }
 
 async function Hero({ slides, first }: { slides: Home["slides"]; first: boolean }) {
