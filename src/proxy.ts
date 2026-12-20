@@ -17,6 +17,8 @@ async function admin(request: NextRequest) {
 
   if (signedIn && onLogin) return NextResponse.redirect(new URL("/admin", request.url));
   if (signedIn || onLogin) return NextResponse.next();
+  // Server actions answer for themselves, so a form can say "you are logged out" and keep its text.
+  if (request.method === "POST" && request.headers.has("next-action")) return NextResponse.next();
 
   const login = new URL("/admin/login", request.url);
   if (pathname !== "/admin") login.searchParams.set("next", pathname + search);

@@ -285,8 +285,20 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "register_login_attempt":
+            "purge_trash":
+{ Args: { "p_days": number }; Returns: number
+                           },
+"register_login_attempt":
 { Args: { "p_ip_hash": string,"p_per_ip": number,"p_site_wide": number,"p_window": string }; Returns: boolean
+                           },
+"save_jersey":
+{ Args: { "p_badge_ids": (string)[],"p_category_ids": (string)[],"p_id": string,"p_images": Json,"p_jersey": Json }; Returns: string
+                           },
+"save_order":
+{ Args: { "p_ids": (string)[],"p_table": string }; Returns: undefined
+                           },
+"unused_files":
+{ Args: Record<PropertyKey, never>; Returns: string[]
                            }
           }
           Enums: {
