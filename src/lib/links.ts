@@ -7,7 +7,7 @@ export const linkSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("category"), id: z.uuid() }),
   z.object({ type: z.literal("page"), id: z.uuid() }),
   z.object({ type: z.literal("filter"), query: z.string().max(500) }),
-  z.object({ type: z.literal("url"), url: z.url({ protocol: /^(https?|mailto|tel)$/ }) }),
+  z.object({ type: z.literal("url"), url: z.url({ protocol: /^(https?|mailto|tel)$/, error: "Enter a full web address, such as https://example.com." }) }),
 ]);
 export type SiteLink = z.infer<typeof linkSchema>;
 

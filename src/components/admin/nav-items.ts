@@ -1,5 +1,6 @@
 import {
   FolderTree,
+  House,
   Layers,
   LayoutDashboard,
   ListChecks,
@@ -13,6 +14,7 @@ export type NavItem = { href: string; label: string; help: string; icon: LucideI
 export const NAV_ITEMS: NavItem[] = [
   { href: "/admin", label: "Dashboard", help: "Your stock at a glance", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products", help: "Cards, slabs and sealed: add, edit and sell", icon: Layers },
+  { href: "/admin/homepage", label: "Homepage", help: "Slides, sections and the announcement bar", icon: House },
   { href: "/admin/categories", label: "Categories", help: "Eras, sets and collections", icon: FolderTree },
   { href: "/admin/lists", label: "Lists", help: "Rarities, languages, conditions, badges and more", icon: ListChecks },
   { href: "/admin/contact", label: "Contact", help: "WhatsApp, Instagram and the prepared message", icon: MessageCircle },

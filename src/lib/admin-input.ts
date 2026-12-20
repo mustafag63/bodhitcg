@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { linkSchema } from "./links";
+import { richTextInput } from "./rich-text";
+import { DISPLAY_FONTS, type DisplayFont } from "./theme";
 import { CATEGORY_RULES, FORM_FIELDS, FORMS, type ProductForm, VARIANTS } from "./catalog";
 
 /** Shapes of everything the admin forms send. The server actions check them again. */
@@ -139,5 +142,92 @@ export const contactInput = z.object({
   messageEn: text(500),
 });
 export type ContactInput = z.input<typeof contactInput>;
+
+// Content that is the same in the database and in the form, so the names match the columns.
+
+const button = { button_nl: text(40), button_en: text(40), link: linkSchema };
+
+export const SECTION_TYPES = ["hero", "new_in", "category_tiles", "featured", "about", "contact", "text_image"] as const;
+export type SectionType = (typeof SECTION_TYPES)[number];
+
+/** Addresses the site already uses itself. */
+const TAKEN_SLUGS = ["home", "cards", "jerseys", "share"];
+
+export const CONTENT = {
+  hero_slides: z.object({
+    image_path: imagePath.nullable(),
+    title_nl: text(80),
+    title_en: text(80),
+    subtitle_nl: text(160),
+    subtitle_en: text(160),
+    ...button,
+  }),
+  home_sections: z.object({
+    type: z.enum(SECTION_TYPES),
+    title_nl: text(80),
+    title_en: text(80),
+    body_nl: richTextInput,
+    body_en: richTextInput,
+    image_path: imagePath.nullable(),
+    ...button,
+  }),
+  menu_items: z.object({ label_nl: text(40).min(1, "Enter a name."), label_en: text(40), link: linkSchema }),
+  footer_columns: z.object({ title_nl: text(40).min(1, "Enter a title."), title_en: text(40) }),
+  footer_links: z.object({
+    column_id: id,
+    label_nl: text(60).min(1, "Enter a name."),
+    label_en: text(60),
+    link: linkSchema,
+  }),
+  pages: z.object({
+    title_nl: text(80).min(1, "Enter a title."),
+    title_en: text(80),
+    slug: z
+      .string()
+      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "The address can have small letters, numbers and dashes, such as about-us.")
+      .max(60, "Use at most 60 characters.")
+      .refine((slug) => !TAKEN_SLUGS.includes(slug), "The site already uses this address. Choose another one."),
+    body_nl: richTextInput,
+    body_en: richTextInput,
+    meta_title_nl: text(70),
+    meta_title_en: text(70),
+    meta_description_nl: text(200),
+    meta_description_en: text(200),
+    og_image_path: imagePath.nullable(),
+  }),
+};
+export type ContentTable = keyof typeof CONTENT;
+export type ContentInput<T extends ContentTable> = z.input<(typeof CONTENT)[T]>;
+
+/** Each settings screen sends only its own part. */
+export const settingsInput = z
+  .strictObject({
+    site_name: text(40).min(1, "Enter a name."),
+    logo_path: imagePath.nullable(),
+    favicon_path: imagePath.nullable(),
+    default_og_image_path: imagePath.nullable(),
+    accent_color: z.string().regex(/^#[0-9a-f]{6}$/i, "Choose a color."),
+    display_font: z.enum(Object.keys(DISPLAY_FONTS) as [DisplayFont, ...DisplayFont[]]),
+    new_in_days: z.int("Enter a whole number of days.").min(1, "Use at least 1 day.").max(365, "Use at most 365 days."),
+    announcement_active: z.boolean(),
+    announcement_nl: text(160),
+    announcement_en: text(160),
+    social_links: z
+      .array(
+        z.object({
+          name: text(30).min(1, "Give every link a name."),
+          url: z.url({ protocol: /^https?$/, error: "Enter a full web address, such as https://example.com." }),
+        }),
+      )
+      .max(10, "Use at most 10 links."),
+    footer_contact_nl: text(500),
+    footer_contact_en: text(500),
+    copyright_nl: text(160),
+    copyright_en: text(160),
+    disclaimer_nl: text(400),
+    disclaimer_en: text(400),
+  })
+  .partial();
+export type SettingsInput = z.input<typeof settingsInput>;
 
 export const firstIssue = (error: z.ZodError) => error.issues[0]?.message ?? "Check the form.";

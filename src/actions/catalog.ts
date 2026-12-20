@@ -123,13 +123,17 @@ export async function trashOption(optionId: string): Promise<ActionResult> {
   });
 }
 
+const SORTED_TABLES = [
+  "categories", "list_options", "hero_slides", "home_sections", "menu_items", "footer_columns", "footer_links",
+] as const;
+
 export async function saveOrder(
-  table: "categories" | "list_options",
+  table: (typeof SORTED_TABLES)[number],
   orderedIds: string[],
 ): Promise<ActionResult> {
   return adminAction(async (db) => {
     const { error } = await db.rpc("save_order", {
-      p_table: z.enum(["categories", "list_options"]).parse(table),
+      p_table: z.enum(SORTED_TABLES).parse(table),
       p_ids: ids.parse(orderedIds),
     });
     if (error) throw new Error(error.message);
@@ -137,7 +141,9 @@ export async function saveOrder(
   });
 }
 
-const TRASH_TABLES = ["products", "categories", "list_options"] as const;
+const TRASH_TABLES = [
+  "products", "categories", "list_options", "pages", "hero_slides", "home_sections", "menu_items", "footer_columns", "footer_links",
+] as const;
 export type TrashTable = (typeof TRASH_TABLES)[number];
 
 export async function restoreItem(table: TrashTable, itemId: string): Promise<ActionResult> {
@@ -155,6 +161,9 @@ export async function restoreItem(table: TrashTable, itemId: string): Promise<Ac
       const c = must(await db.from("categories").select("parent_id, rule_option_id").eq("id", id).single());
       if (c.parent_id) must(await db.from("categories").update(restore).eq("id", c.parent_id).select("id"));
       if (c.rule_option_id) must(await db.from("list_options").update(restore).eq("id", c.rule_option_id).select("id"));
+    } else if (table === "footer_links") {
+      const link = must(await db.from("footer_links").select("column_id").eq("id", id).single());
+      must(await db.from("footer_columns").update(restore).eq("id", link.column_id).select("id"));
     }
     must(await db.from(z.enum(TRASH_TABLES).parse(table)).update(restore).eq("id", id).select("id"));
     return {};

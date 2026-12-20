@@ -105,3 +105,30 @@ export async function getSets(): Promise<SetGroup[]> {
     .filter((c) => !c.parentId)
     .map((category) => ({ category, sets: visible.filter((c) => c.parentId === category.id) }));
 }
+
+/** The homepage as the owner arranged it. */
+export async function getHome() {
+  "use cache";
+  cacheTag(SITE_TAG);
+  cacheLife("hours");
+
+  const db = publicDb();
+  const [sections, slides] = await Promise.all([
+    db.from("home_sections").select("*").order("position"),
+    db.from("hero_slides").select("*").order("position"),
+  ]);
+  const error = sections.error ?? slides.error;
+  if (error) throw new Error(`Loading the homepage failed: ${error.message}`);
+  return { sections: sections.data!, slides: slides.data! };
+}
+
+/** A page the owner wrote. The homepage and the overview have their own code. */
+export async function getPage(slug: string) {
+  "use cache";
+  cacheTag(SITE_TAG);
+  cacheLife("hours");
+
+  const { data, error } = await publicDb().from("pages").select("*").eq("slug", slug).is("system_key", null).maybeSingle();
+  if (error) throw new Error(`Loading the page failed: ${error.message}`);
+  return data;
+}

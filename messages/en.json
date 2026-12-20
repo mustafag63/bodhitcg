@@ -3,7 +3,9 @@
     "skipToContent": "Skip to content",
     "switchLanguage": "Choose language",
     "close": "Close",
-    "newTab": "opens in a new tab"
+    "newTab": "opens in a new tab",
+    "previous": "Previous",
+    "next": "Next"
   },
   "Header": {
     "mainMenu": "Main menu",
@@ -18,9 +20,10 @@
   },
   "Home": {
     "metaDescription": "Buy Pokémon cards: singles, graded and sealed.",
-    "title": "Pokémon cards, new and second-hand",
-    "viewAll": "View all cards",
-    "newIn": "New in"
+    "slides": "Featured slides",
+    "slide": "Slide {number} of {total}",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram"
   },
   "NotFound": {
     "title": "This card is not in the binder",

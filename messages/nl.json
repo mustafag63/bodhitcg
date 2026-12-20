@@ -3,7 +3,9 @@
     "skipToContent": "Naar de inhoud",
     "switchLanguage": "Taal kiezen",
     "close": "Sluiten",
-    "newTab": "opent in een nieuw tabblad"
+    "newTab": "opent in een nieuw tabblad",
+    "previous": "Vorige",
+    "next": "Volgende"
   },
   "Header": {
     "mainMenu": "Hoofdmenu",
@@ -18,9 +20,10 @@
   },
   "Home": {
     "metaDescription": "Pokémon-kaarten kopen: losse kaarten, gegradeerd en sealed.",
-    "title": "Pokémon-kaarten, nieuw en tweedehands",
-    "viewAll": "Bekijk alle kaarten",
-    "newIn": "Nieuw binnen"
+    "slides": "Uitgelichte slides",
+    "slide": "Slide {number} van {total}",
+    "whatsapp": "WhatsApp",
+    "instagram": "Instagram"
   },
   "NotFound": {
     "title": "Deze kaart zit niet in de map",

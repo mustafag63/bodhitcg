@@ -11,7 +11,7 @@ import type { adminDb } from "@/lib/supabase/admin";
 
 type Db = ReturnType<typeof adminDb>;
 
-const UPLOAD_TYPES = { "image/webp": "webp", "image/jpeg": "jpg" } as const;
+const UPLOAD_TYPES = { "image/webp": "webp", "image/jpeg": "jpg", "image/png": "png" } as const;
 export type UploadType = keyof typeof UPLOAD_TYPES;
 
 /** Short-lived links that let the browser send photos straight to storage. */
@@ -20,7 +20,7 @@ export async function createUploads(
 ): Promise<ActionResult<{ uploads: { path: string; uploadUrl: string; url: string }[] }>> {
   return adminAction(
     async (db) => {
-      const checked = z.array(z.enum(["image/webp", "image/jpeg"])).min(1).max(10).parse(types);
+      const checked = z.array(z.enum(["image/webp", "image/jpeg", "image/png"])).min(1).max(10).parse(types);
       const uploads = await Promise.all(
         checked.map(async (type) => {
           const path = `uploads/${crypto.randomUUID()}.${UPLOAD_TYPES[type]}`;

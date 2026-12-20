@@ -13,12 +13,15 @@ export function ImageUploader({
   onChange,
   onBusyChange,
   single = false,
+  transparent = false,
 }: {
   images: UploadedImage[];
   /** Receives an updater, because several uploads can finish at the same time. */
   onChange: (update: (images: UploadedImage[]) => UploadedImage[]) => void;
   onBusyChange: (busy: boolean) => void;
   single?: boolean;
+  /** Keeps see-through parts, for a logo. */
+  transparent?: boolean;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const waiting = useRef(0);
@@ -40,7 +43,7 @@ export function ImageUploader({
     // One by one: phones run out of memory when they open many large photos at once.
     for (const file of batch) {
       try {
-        const image = await uploadImage(file);
+        const image = await uploadImage(file, transparent);
         onChange((current) => (single ? [image] : [...current, image]));
       } catch (error) {
         toast.error(error instanceof Error ? error.message : "The upload failed. Try again.", { duration: 8000 });
@@ -50,35 +53,11 @@ export function ImageUploader({
     }
   }
 
-  const showAdd = !single || images.length === 0;
-
-  return (
-    <div
-      onDragOver={(event) => {
-        if (!event.dataTransfer.types.includes("Files")) return;
-        event.preventDefault();
-        setDragOver(true);
-      }}
-      onDragLeave={() => setDragOver(false)}
-      onDrop={(event) => {
-        if (!event.dataTransfer.files.length) return;
-        event.preventDefault();
-        setDragOver(false);
-        void add([...event.dataTransfer.files]);
-      }}
-    >
-      <SortableList
-        items={images.map((image) => ({ ...image, id: image.path }))}
-        onReorder={(next) => onChange(() => next.map(({ path, previewPath, width, height, url }) => ({ path, previewPath, width, height, url })))}
-        label={(image) => `photo ${images.findIndex((i) => i.path === image.path) + 1}`}
-        className="mb-3 grid grid-cols-2 gap-3 empty:hidden sm:grid-cols-4"
-        itemClassName="overflow-hidden rounded-lg border bg-card"
-      >
-        {(image, handle) => {
+  const tile = (image: UploadedImage, handle: React.ReactNode) => {
           const index = images.findIndex((i) => i.path === image.path);
           return (
             <>
-              <div className="relative aspect-[63/88] bg-muted">
+              <div className={`relative bg-muted ${single ? "aspect-video" : "aspect-[63/88]"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- shown once, straight after upload */}
                 <img src={image.url} alt={`Photo ${index + 1}`} className="size-full object-contain" />
                 {index === 0 && !single && (
@@ -116,8 +95,40 @@ export function ImageUploader({
               </div>
             </>
           );
-        }}
+  };
+
+  const showAdd = !single || images.length === 0;
+
+  return (
+    <div
+      onDragOver={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        setDragOver(true);
+      }}
+      onDragLeave={() => setDragOver(false)}
+      onDrop={(event) => {
+        if (!event.dataTransfer.files.length) return;
+        event.preventDefault();
+        setDragOver(false);
+        void add([...event.dataTransfer.files]);
+      }}
+    >
+      {single ? (
+        images.map((image) => (
+          <div key={image.path} className="mb-3 overflow-hidden rounded-lg border bg-card">{tile(image, null)}</div>
+        ))
+      ) : (
+      <SortableList
+        items={images.map((image) => ({ ...image, id: image.path }))}
+        onReorder={(next) => onChange(() => next.map(({ path, previewPath, width, height, url }) => ({ path, previewPath, width, height, url })))}
+        label={(image) => `photo ${images.findIndex((i) => i.path === image.path) + 1}`}
+        className="mb-3 grid grid-cols-2 gap-3 empty:hidden sm:grid-cols-4"
+        itemClassName="overflow-hidden rounded-lg border bg-card"
+      >
+        {tile}
       </SortableList>
+      )}
 
       {showAdd && (
         <button
