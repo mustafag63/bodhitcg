@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { env } from "@/lib/env";
 import { adminDb } from "@/lib/supabase/admin";
-import { EDITOR_HINT } from "./editor-hint";
+import { EDITOR_HINT, HINT_OPTIONS } from "./editor-hint";
 import { createToken, isValidToken, SESSION_COOKIE, SESSION_SECONDS } from "./token";
 
 const ATTEMPTS_PER_IP = 5;
@@ -22,15 +22,15 @@ export async function requireAdmin(): Promise<void> {
 
 export async function startSession(): Promise<void> {
   const jar = await cookies();
-  const options = {
+  jar.set(SESSION_COOKIE, await createToken(env), {
+    httpOnly: true,
     // "pnpm dev" runs over plain http, where a phone would refuse a secure cookie.
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
     path: "/",
     maxAge: SESSION_SECONDS,
-  } as const;
-  jar.set(SESSION_COOKIE, await createToken(env), { ...options, httpOnly: true });
-  jar.set(EDITOR_HINT, "1", options);
+  });
+  jar.set(EDITOR_HINT, "1", HINT_OPTIONS);
 }
 
 export async function endSession(): Promise<void> {

@@ -7,7 +7,7 @@ import {
   registerLoginAttempt,
   startSession,
 } from "@/lib/auth/session";
-import { passwordMatches, safeNextPath } from "@/lib/auth/token";
+import { passwordMatches } from "@/lib/auth/token";
 import { env } from "@/lib/env";
 
 export type LoginState = { error: string } | null;
@@ -30,10 +30,10 @@ export async function login(_previous: LoginState, form: FormData): Promise<Logi
 
   await clearLoginAttempts();
   await startSession();
-  redirect(safeNextPath(form.get("next")));
+  redirect("/admin");
 }
 
+/** The button goes to the homepage afterwards. */
 export async function logout(): Promise<void> {
   await endSession();
-  redirect("/admin/login");
 }

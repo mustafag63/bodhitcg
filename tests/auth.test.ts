@@ -1,6 +1,6 @@
 import { SignJWT } from "jose";
 import { describe, expect, it } from "vitest";
-import { createToken, isValidToken, passwordMatches, safeNextPath } from "@/lib/auth/token";
+import { createToken, isValidToken, passwordMatches } from "@/lib/auth/token";
 
 const secrets = { sessionSecret: "s".repeat(44), adminPassword: "correct horse battery" };
 
@@ -41,11 +41,4 @@ it("compares passwords", () => {
   expect(passwordMatches("secret", "secret")).toBe(true);
   expect(passwordMatches("secret ", "secret")).toBe(false);
   expect(passwordMatches("", "secret")).toBe(false);
-});
-
-it("only returns to addresses inside the admin", () => {
-  expect(safeNextPath("/admin/products?q=ajax")).toBe("/admin/products?q=ajax");
-  for (const bad of ["https://evil.com", "//evil.com", "/admin.evil.com", "/admin/../nl", "/admin/login", "/nl", null]) {
-    expect(safeNextPath(bad), String(bad)).toBe("/admin");
-  }
 });

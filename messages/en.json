@@ -5,7 +5,8 @@
     "close": "Close",
     "newTab": "opens in a new tab",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "loggedOut": "Logged out"
   },
   "Header": {
     "mainMenu": "Main menu",
@@ -22,7 +23,8 @@
     "suggestionCount": "{count, plural, =0 {No products found} one {# product found} other {# products found}}"
   },
   "Footer": {
-    "contact": "Contact"
+    "contact": "Contact",
+    "signIn": "Sign in"
   },
   "Home": {
     "metaDescription": "Buy Pokémon cards: singles, graded and sealed.",

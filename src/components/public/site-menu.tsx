@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { Dialog } from "./dialog";
+import { EditLink } from "./editor";
 import { Icon } from "./icons";
 
 type Group = { id: string; name: string; href: string; sets: { id: string; name: string; href: string }[] };
@@ -80,7 +81,7 @@ export function SiteMenu({ menu }: { menu: MenuEntry[] }) {
               <div
                 id={`menu-${entry.id}`}
                 hidden={open !== entry.id}
-                className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-y border-line bg-panel"
+                className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem-var(--admin-bar))] overflow-y-auto border-y border-line bg-panel"
               >
                 <ul className="mx-auto max-w-7xl columns-3 gap-8 px-6 py-8 xl:columns-4">
                   {entry.groups.map((group) => (
@@ -108,6 +109,7 @@ export function SiteMenu({ menu }: { menu: MenuEntry[] }) {
             </li>
           ),
         )}
+        <li className="hidden items-center pl-2 xl:flex"><EditLink href="/admin/menu" label="Edit menu" /></li>
       </ul>
     </nav>
   );
@@ -163,6 +165,7 @@ export function MobileMenu({ menu, closeLabel }: { menu: MenuEntry[]; closeLabel
               </li>
             ))}
           </ul>
+          <EditLink href="/admin/menu" label="Edit menu" className="mt-4" />
         </nav>
       </Dialog>
     </>

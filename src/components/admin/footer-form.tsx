@@ -56,7 +56,7 @@ export function FooterForm({ initial }: { initial: Values }) {
       <FormCard title="Bottom lines">
         <TextPair name="copyright" label="Copyright" help="{year} becomes the current year." values={values} onChange={set} maxLength={160} />
         <TextPair name="disclaimer" label="Disclaimer" help="Makes clear that you are an independent seller. Leave empty to hide it." values={values} onChange={set} maxLength={400} rows={3} />
-        <SwitchField id="show_admin_link" label="Show admin link in footer" help="A tiny lock at the end of the copyright line that opens the login. You don't see it while you are logged in." checked={values.show_admin_link} onChange={(on) => set("show_admin_link", on)} />
+        <SwitchField id="show_admin_link" label="Show “Sign in” in the footer" help="A small link after the copyright line that opens this login. While you are logged in, you see the admin bar instead." checked={values.show_admin_link} onChange={(on) => set("show_admin_link", on)} />
       </FormCard>
       <SaveBar dirty={dirty} saving={saving} />
     </form>

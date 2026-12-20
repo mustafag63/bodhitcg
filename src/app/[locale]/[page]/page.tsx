@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { EditLink } from "@/components/public/edit-link";
+import { EditLink } from "@/components/public/editor";
 import { localizedText, RichText } from "@/components/public/rich-text";
 import { localized } from "@/lib/format";
 import { shareMeta } from "@/lib/share-meta";

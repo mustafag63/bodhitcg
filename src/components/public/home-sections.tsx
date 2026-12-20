@@ -7,7 +7,7 @@ import { localized } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import { categoryHref, type ResolvedLink, resolveLink } from "@/lib/links";
 import { getHome, getNow, getProducts, getSite } from "@/lib/site-data";
-import { EditLink } from "./edit-link";
+import { EditLink } from "./editor";
 import { ProductCard } from "./product-card";
 import { localizedText, RichText } from "./rich-text";
 import { Slides } from "./slides";

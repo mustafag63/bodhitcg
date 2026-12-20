@@ -15,11 +15,14 @@ Everything on the site is managed from `/admin`, which works on a phone.
 Go to your website address with `/admin` behind it and enter your password. You stay logged in for
 30 days on that phone. Tip: add the page to your home screen, then it opens like an app.
 
-When you are logged in, you also see **Edit** buttons on the website itself. They take you straight
-to the right screen. Visitors never see them.
+You can also tap **Sign in** (Dutch: **Inloggen**) at the bottom of the website. You can hide that link
+under **Footer**.
 
-Not logged in? The tiny lock at the bottom right of every page also opens the login. You can switch it
-off under **Footer**.
+When you are logged in, a dark bar at the top of the website says **Admin mode**. It takes you to the
+admin panel, adds a product, edits the product you are looking at, or logs you out. There are also
+**Edit** buttons next to each part of the page. Visitors never see any of this.
+
+In the admin, **View site** and **Log out** are always at the top of the screen.
 
 ### Add a product
 

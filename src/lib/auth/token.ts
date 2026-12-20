@@ -35,11 +35,3 @@ export function passwordMatches(given: string, expected: string): boolean {
   const hash = (text: string) => createHash("sha256").update(text).digest();
   return timingSafeEqual(hash(given), hash(expected));
 }
-
-/** Only addresses inside the admin, so a crafted login link cannot send the owner elsewhere. */
-export function safeNextPath(next: unknown): string {
-  if (typeof next !== "string" || !/^\/admin(?:[/?]|$)/.test(next)) return "/admin";
-  const url = new URL(next, "http://internal");
-  const inside = url.pathname === "/admin" || url.pathname.startsWith("/admin/");
-  return inside && url.pathname !== "/admin/login" ? url.pathname + url.search : "/admin";
-}

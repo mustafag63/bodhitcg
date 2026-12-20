@@ -1,9 +1,9 @@
-import { ChevronRight, ExternalLink } from "lucide-react";
+import { ChevronRight, Globe, LogOut } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LogoutButton } from "@/components/admin/admin-nav";
 import { NAV_ITEMS } from "@/components/admin/nav-items";
 import { PageHeader } from "@/components/admin/page-header";
+import { LogoutButton } from "@/components/logout-button";
 import { requireAdmin } from "@/lib/auth/session";
 
 export const instant = false;
@@ -29,13 +29,18 @@ export default async function MorePage() {
           </li>
         ))}
         <li>
-          <a href="/nl" target="_blank" className="flex items-center gap-4 p-4 font-semibold">
-            <ExternalLink className="size-5 shrink-0" aria-hidden />
+          <a href="/nl" className="flex items-center gap-4 p-4 font-semibold">
+            <Globe className="size-5 shrink-0" aria-hidden />
             View site
           </a>
         </li>
+        <li>
+          <LogoutButton className="flex w-full items-center gap-4 p-4 font-semibold disabled:opacity-50">
+            <LogOut className="size-5 shrink-0" aria-hidden />
+            Log out
+          </LogoutButton>
+        </li>
       </ul>
-      <LogoutButton />
     </>
   );
 }

@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { localized } from "@/lib/format";
 import { resolveLink } from "@/lib/links";
 import { getNow, getSite } from "@/lib/site-data";
-import { AdminLock } from "./edit-link";
+import { EditLink, SignInLink } from "./editor";
 import { Logo } from "./logo";
 
 const socialLinks = z.array(z.object({ name: z.string().min(1), url: z.url({ protocol: /^https?$/ }) }));
@@ -42,7 +42,10 @@ export async function SiteFooter() {
   return (
     <footer className="border-t border-line bg-panel">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <p className="display text-2xl"><Logo settings={settings} /></p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="display text-2xl"><Logo settings={settings} /></p>
+          <EditLink href="/admin/footer" label="Edit footer" />
+        </div>
         <div className="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {columns.map((column) => (
             <div key={column.id}>
@@ -76,9 +79,9 @@ export async function SiteFooter() {
         </div>
         {(copyright || disclaimer || settings.show_admin_link) && (
           <div className="mt-10 grid gap-1 text-sm text-muted">
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-x-5">
               {copyright && <p>{copyright}</p>}
-              {settings.show_admin_link && <AdminLock />}
+              {settings.show_admin_link && <SignInLink label={t("signIn")} />}
             </div>
             {disclaimer && <p className="max-w-prose">{disclaimer}</p>}
           </div>

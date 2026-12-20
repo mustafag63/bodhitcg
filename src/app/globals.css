@@ -18,6 +18,14 @@
   --font-sans: var(--font-archivo), system-ui, sans-serif;
 }
 
+/* Room for the owner's bar. Everything that sticks to the top goes below it. */
+:root {
+  --admin-bar: 0px;
+}
+:root:has([data-admin-bar]) {
+  --admin-bar: 2.75rem;
+}
+
 /* Headings. The owner picks the font in the admin. */
 @utility display {
   font-family: var(--display-font), system-ui, sans-serif;

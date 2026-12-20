@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { EditorBar } from "@/components/public/edit-link";
+import { AdminBar, LoggedOutToast } from "@/components/public/editor";
 import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader } from "@/components/public/site-header";
 import { routing } from "@/i18n/routing";
@@ -54,12 +54,13 @@ export default async function PublicLayout({ children }: LayoutProps<"/[locale]"
           >
             {t("skipToContent")}
           </a>
-          <EditorBar />
+          <AdminBar />
           <SiteHeader />
           <main id="content" className="flex flex-1 flex-col">
             {children}
           </main>
           <SiteFooter />
+          <LoggedOutToast message={t("loggedOut")} />
         </NextIntlClientProvider>
       </body>
     </html>

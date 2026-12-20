@@ -1,10 +1,9 @@
 "use client";
 
-import { ExternalLink, FolderTree, Layers, LayoutDashboard, LogOut, Menu, Plus } from "lucide-react";
+import { FolderTree, Globe, Layers, LayoutDashboard, LogOut, Menu, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { logout } from "@/actions/auth";
-import { Button } from "@/components/ui/button";
+import { LogoutButton } from "@/components/logout-button";
 import { isActive, NAV_ITEMS } from "./nav-items";
 
 export function Sidebar({ siteName }: { siteName: string }) {
@@ -28,22 +27,6 @@ export function Sidebar({ siteName }: { siteName: string }) {
           </Link>
         ))}
       </nav>
-      <div className="mt-auto grid gap-1">
-        <a
-          href="/nl"
-          target="_blank"
-          className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white"
-        >
-          <ExternalLink className="size-4" aria-hidden />
-          View site
-        </a>
-        <form action={logout}>
-          <button className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white">
-            <LogOut className="size-4" aria-hidden />
-            Log out
-          </button>
-        </form>
-      </div>
     </aside>
   );
 }
@@ -86,13 +69,20 @@ export function BottomNav() {
   );
 }
 
-export function LogoutButton() {
+/** On every admin screen, on a phone and on a computer. */
+export function AdminHeader({ siteName }: { siteName: string }) {
+  const item = "inline-flex min-h-12 items-center gap-2 px-3 text-sm font-semibold text-white/85 hover:text-white disabled:opacity-50";
   return (
-    <form action={logout}>
-      <Button variant="outline" size="lg" className="w-full">
-        <LogOut aria-hidden />
+    <div className="sticky top-0 z-40 flex items-center bg-ink px-1 text-white md:px-5">
+      <Link href="/admin" className="mr-auto px-3 font-extrabold tracking-tight md:invisible">{siteName}</Link>
+      <a href="/nl" className={item}>
+        <Globe className="size-4" aria-hidden />
+        View site
+      </a>
+      <LogoutButton className={item}>
+        <LogOut className="size-4" aria-hidden />
         Log out
-      </Button>
-    </form>
+      </LogoutButton>
+    </div>
   );
 }

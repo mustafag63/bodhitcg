@@ -40,7 +40,7 @@ export async function SiteHeader() {
       {settings.announcement_active && announcement && (
         <p className="bg-accent px-4 py-2 text-center text-sm font-semibold text-on-accent">{announcement}</p>
       )}
-      <header className="sticky top-0 z-40 border-b border-line bg-ink">
+      <header className="sticky top-(--admin-bar) z-40 border-b border-line bg-ink">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-1 px-2 sm:px-6">
           <MobileMenu menu={menu} closeLabel={t("close")} />
           <Link href="/" className="mr-auto whitespace-nowrap px-1 display text-lg lg:mr-6">

@@ -11,11 +11,14 @@ export function useUnsavedWarning(dirty: boolean) {
     if (!dirty) return;
     const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
     const onClick = (event: MouseEvent) => {
-      const link = (event.target as Element).closest?.("a[href]");
+      const link = (event.target as Element).closest?.("a[href], [data-leaves-page]");
       if (!link || link.getAttribute("target") === "_blank" || event.metaKey || event.ctrlKey) return;
       if (!window.confirm(WARNING)) {
         event.preventDefault();
         event.stopPropagation();
+      } else {
+        // Already answered, so the browser does not have to ask again.
+        window.removeEventListener("beforeunload", onUnload);
       }
     };
     window.addEventListener("beforeunload", onUnload);
