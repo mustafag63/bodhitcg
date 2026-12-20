@@ -17,7 +17,7 @@ export default async function FooterPage() {
     db.from("footer_links").select("id, column_id, label_nl, label_en, link").is("deleted_at", null).order("position"),
     db
       .from("site_settings")
-      .select("footer_contact_nl, footer_contact_en, copyright_nl, copyright_en, disclaimer_nl, disclaimer_en, social_links")
+      .select("footer_contact_nl, footer_contact_en, copyright_nl, copyright_en, disclaimer_nl, disclaimer_en, social_links, show_admin_link")
       .single(),
     loadLinkTargets(db),
   ]);

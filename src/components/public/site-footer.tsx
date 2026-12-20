@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { localized } from "@/lib/format";
 import { resolveLink } from "@/lib/links";
 import { getNow, getSite } from "@/lib/site-data";
+import { AdminLock } from "./edit-link";
 import { Logo } from "./logo";
 
 const socialLinks = z.array(z.object({ name: z.string().min(1), url: z.url({ protocol: /^https?$/ }) }));
@@ -73,9 +74,12 @@ export async function SiteFooter() {
             </div>
           )}
         </div>
-        {(copyright || disclaimer) && (
+        {(copyright || disclaimer || settings.show_admin_link) && (
           <div className="mt-10 grid gap-1 text-sm text-muted">
-            {copyright && <p>{copyright}</p>}
+            <div className="flex items-center gap-4">
+              {copyright && <p>{copyright}</p>}
+              {settings.show_admin_link && <AdminLock />}
+            </div>
             {disclaimer && <p className="max-w-prose">{disclaimer}</p>}
           </div>
         )}

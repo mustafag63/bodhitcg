@@ -4,7 +4,7 @@ import { Plus, X } from "lucide-react";
 import { saveSettings } from "@/actions/settings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FormCard } from "./field";
+import { FormCard, SwitchField } from "./field";
 import { runAction } from "./run-action";
 import { SaveBar } from "./save-bar";
 import { TextPair } from "./text-pair";
@@ -13,6 +13,7 @@ import { useForm } from "./use-form";
 type Values = {
   footer_contact_nl: string; footer_contact_en: string; copyright_nl: string; copyright_en: string;
   disclaimer_nl: string; disclaimer_en: string; social_links: { name: string; url: string }[];
+  show_admin_link: boolean;
 };
 
 export function FooterForm({ initial }: { initial: Values }) {
@@ -55,6 +56,7 @@ export function FooterForm({ initial }: { initial: Values }) {
       <FormCard title="Bottom lines">
         <TextPair name="copyright" label="Copyright" help="{year} becomes the current year." values={values} onChange={set} maxLength={160} />
         <TextPair name="disclaimer" label="Disclaimer" help="Makes clear that you are an independent seller. Leave empty to hide it." values={values} onChange={set} maxLength={400} rows={3} />
+        <SwitchField id="show_admin_link" label="Show admin link in footer" help="A tiny lock at the end of the copyright line that opens the login. You don't see it while you are logged in." checked={values.show_admin_link} onChange={(on) => set("show_admin_link", on)} />
       </FormCard>
       <SaveBar dirty={dirty} saving={saving} />
     </form>

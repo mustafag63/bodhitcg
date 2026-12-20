@@ -226,6 +226,7 @@ export const settingsInput = z
     copyright_en: text(160),
     disclaimer_nl: text(400),
     disclaimer_en: text(400),
+    show_admin_link: z.boolean(),
   })
   .partial();
 export type SettingsInput = z.input<typeof settingsInput>;

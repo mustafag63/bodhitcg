@@ -18,6 +18,9 @@ Go to your website address with `/admin` behind it and enter your password. You 
 When you are logged in, you also see **Edit** buttons on the website itself. They take you straight
 to the right screen. Visitors never see them.
 
+Not logged in? The tiny lock at the bottom right of every page also opens the login. You can switch it
+off under **Footer**.
+
 ### Add a product
 
 1. Tap **Add** at the bottom of the screen.
