@@ -109,6 +109,8 @@ describe("filterProducts", () => {
     expect(run(list, "q=tg5/tg30")).toEqual(["slab"]);
     expect(run(list, "q=charizard+44")).toEqual(["sale"]);
     expect(run(list, "q=99")).toEqual([]);
+    // Not finished typing. Only when nothing fits exactly.
+    expect(run(list, "q=199/16")).toEqual(["sold"]);
   });
   it("shows nothing for an unknown category and ignores broken values", () => {
     expect(run(list, "category=nope")).toEqual([]);

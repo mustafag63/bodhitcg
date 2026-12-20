@@ -223,14 +223,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "card_number": string | null,"cert_number": string | null,"condition_id": string | null,"condition_notes_en": string,"condition_notes_nl": string,"created_at": string,"deleted_at": string | null,"description_en": string,"description_nl": string,"featured": boolean,"grade": number | null,"grader_id": string | null,"id": string,"is_first_edition": boolean,"is_holo": boolean,"is_reverse_holo": boolean,"is_shadowless": boolean,"language_id": string | null,"name": string,"price_eur": number | null,"quantity": number,"rarity_id": string | null,"reserved_quantity": number,"sale_price_eur": number | null,"sealed_kind_id": string | null,"set_id": string | null,"slug": string,"status": string,"type_id": string,"updated_at": string
+                    "card_number": string | null,"cert_number": string | null,"condition_id": string | null,"condition_notes_en": string,"condition_notes_nl": string,"created_at": string,"deleted_at": string | null,"description_en": string,"description_nl": string,"featured": boolean,"grade": number | null,"grader_id": string | null,"id": string,"is_first_edition": boolean,"is_holo": boolean,"is_reverse_holo": boolean,"is_shadowless": boolean,"language_id": string | null,"name": string,"price_eur": number | null,"quantity": number,"rarity_id": string | null,"reserved_quantity": number,"sale_price_eur": number | null,"sealed_kind_id": string | null,"search_text": string,"set_id": string | null,"slug": string,"status": string,"type_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "card_number"?: string | null,"cert_number"?: string | null,"condition_id"?: string | null,"condition_notes_en"?: string,"condition_notes_nl"?: string,"created_at"?: string,"deleted_at"?: string | null,"description_en"?: string,"description_nl"?: string,"featured"?: boolean,"grade"?: number | null,"grader_id"?: string | null,"id"?: string,"is_first_edition"?: boolean,"is_holo"?: boolean,"is_reverse_holo"?: boolean,"is_shadowless"?: boolean,"language_id"?: string | null,"name": string,"price_eur"?: number | null,"quantity"?: number,"rarity_id"?: string | null,"reserved_quantity"?: number,"sale_price_eur"?: number | null,"sealed_kind_id"?: string | null,"set_id"?: string | null,"slug": string,"status"?: never,"type_id": string,"updated_at"?: string
+                    "card_number"?: string | null,"cert_number"?: string | null,"condition_id"?: string | null,"condition_notes_en"?: string,"condition_notes_nl"?: string,"created_at"?: string,"deleted_at"?: string | null,"description_en"?: string,"description_nl"?: string,"featured"?: boolean,"grade"?: number | null,"grader_id"?: string | null,"id"?: string,"is_first_edition"?: boolean,"is_holo"?: boolean,"is_reverse_holo"?: boolean,"is_shadowless"?: boolean,"language_id"?: string | null,"name": string,"price_eur"?: number | null,"quantity"?: number,"rarity_id"?: string | null,"reserved_quantity"?: number,"sale_price_eur"?: number | null,"sealed_kind_id"?: string | null,"search_text"?: string,"set_id"?: string | null,"slug": string,"status"?: never,"type_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "card_number"?: string | null,"cert_number"?: string | null,"condition_id"?: string | null,"condition_notes_en"?: string,"condition_notes_nl"?: string,"created_at"?: string,"deleted_at"?: string | null,"description_en"?: string,"description_nl"?: string,"featured"?: boolean,"grade"?: number | null,"grader_id"?: string | null,"id"?: string,"is_first_edition"?: boolean,"is_holo"?: boolean,"is_reverse_holo"?: boolean,"is_shadowless"?: boolean,"language_id"?: string | null,"name"?: string,"price_eur"?: number | null,"quantity"?: number,"rarity_id"?: string | null,"reserved_quantity"?: number,"sale_price_eur"?: number | null,"sealed_kind_id"?: string | null,"set_id"?: string | null,"slug"?: string,"status"?: never,"type_id"?: string,"updated_at"?: string
+                    "card_number"?: string | null,"cert_number"?: string | null,"condition_id"?: string | null,"condition_notes_en"?: string,"condition_notes_nl"?: string,"created_at"?: string,"deleted_at"?: string | null,"description_en"?: string,"description_nl"?: string,"featured"?: boolean,"grade"?: number | null,"grader_id"?: string | null,"id"?: string,"is_first_edition"?: boolean,"is_holo"?: boolean,"is_reverse_holo"?: boolean,"is_shadowless"?: boolean,"language_id"?: string | null,"name"?: string,"price_eur"?: number | null,"quantity"?: number,"rarity_id"?: string | null,"reserved_quantity"?: number,"sale_price_eur"?: number | null,"sealed_kind_id"?: string | null,"search_text"?: string,"set_id"?: string | null,"slug"?: string,"status"?: never,"type_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -313,6 +313,12 @@ isOneToOne: false
                            },
 "save_product":
 { Args: { "p_badge_ids": (string)[],"p_category_ids": (string)[],"p_id": string,"p_images": Json,"p_product": Json }; Returns: string
+                           },
+"search_fold":
+{ Args: { "p_text": string }; Returns: string
+                           },
+"search_suggestions":
+{ Args: { "p_query": string }; Returns: Json
                            },
 "unused_files":
 { Args: Record<PropertyKey, never>; Returns: string[]

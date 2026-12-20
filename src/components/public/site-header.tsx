@@ -7,7 +7,8 @@ import { categoryHref, resolveLink } from "@/lib/links";
 import { getSets, getSite } from "@/lib/site-data";
 import { Logo } from "./logo";
 import { LanguageLinks, LanguageSwitcher } from "./language-switcher";
-import { type MenuEntry, MobileMenu, SearchButton, SiteMenu } from "./site-menu";
+import { Search } from "./search";
+import { type MenuEntry, MobileMenu, SiteMenu } from "./site-menu";
 
 export async function SiteHeader() {
   const [locale, t, site, eras] = await Promise.all([
@@ -46,7 +47,7 @@ export async function SiteHeader() {
             <Logo settings={settings} />
           </Link>
           <SiteMenu menu={menu} />
-          <SearchButton closeLabel={t("close")} />
+          <Search closeLabel={t("close")} />
           <Suspense fallback={<LanguageLinks href="/" />}>
             <LanguageSwitcher />
           </Suspense>

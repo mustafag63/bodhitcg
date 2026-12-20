@@ -13,7 +13,13 @@
     "search": "Zoeken",
     "searchLabel": "Zoek een kaart",
     "searchPlaceholder": "Naam of nummer, zoals 199/165",
-    "viewAll": "Alles van {name}"
+    "viewAll": "Alles van {name}",
+    "suggestions": "Suggesties",
+    "suggestedSets": "Sets",
+    "suggestedCategories": "Sets en categorieën",
+    "seeAll": "Bekijk alle resultaten voor “{query}”",
+    "noSuggestions": "Geen resultaten voor “{query}”",
+    "suggestionCount": "{count, plural, =0 {Geen producten gevonden} one {# product gevonden} other {# producten gevonden}}"
   },
   "Footer": {
     "contact": "Contact"

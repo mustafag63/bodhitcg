@@ -197,14 +197,15 @@ function searchWords(product: Product): string[] {
 /** "004/102" and "4/102" are the same card number. */
 const plainNumber = (text: string) => text.toLowerCase().replace(/\s/g, "").replace(/(^|\/)([a-z]*)0+(?=\d)/g, "$1$2");
 
-function matchesSearch(product: Product, query: string): boolean {
+/** "loose" also accepts the first part of a card number that is not finished yet: "199/16". */
+function matchesSearch(product: Product, query: string, loose: boolean): boolean {
   const words = searchWords(product);
   return query.split(/\s+/).every((part) => {
     // Something like 199/165 is a card number, and has to be that exact card.
     if (/^#?[a-z]*\d+\/[a-z]*\d*$/i.test(part)) {
       const wanted = plainNumber(part.replace("#", ""));
       const number = plainNumber(product.number ?? "");
-      return wanted.endsWith("/") ? number.startsWith(wanted) : number === wanted;
+      return loose || wanted.endsWith("/") ? number.startsWith(wanted) : number === wanted;
     }
     return slugify(part)
       .split("-")
@@ -231,7 +232,7 @@ export function filterProducts(
   const picked = (filter: ChoiceFilter, item: { slug: string } | null) =>
     filters[filter].length === 0 || (item !== null && filters[filter].includes(item.slug));
 
-  const found = products.filter((product) => {
+  const search = (loose: boolean) => products.filter((product) => {
     const price = currentPrice(product);
     return (
       CHOICE_FILTERS.every((filter) => picked(filter, product[filter])) &&
@@ -241,9 +242,11 @@ export function filterProducts(
       (filters.status.length === 0 || filters.status.includes(product.status)) &&
       (filters.min === null || (price !== null && price >= filters.min)) &&
       (filters.max === null || (price !== null && price <= filters.max)) &&
-      (!filters.q || matchesSearch(product, filters.q))
+      (!filters.q || matchesSearch(product, filters.q, loose))
     );
   });
+  const exact = search(false);
+  const found = exact.length || !filters.q ? exact : search(true);
 
   const direction = filters.sort === "price-desc" ? -1 : 1;
   return found.sort((a, b) => {

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { Dialog } from "./dialog";
 import { Icon } from "./icons";
 
@@ -164,48 +164,6 @@ export function MobileMenu({ menu, closeLabel }: { menu: MenuEntry[]; closeLabel
             ))}
           </ul>
         </nav>
-      </Dialog>
-    </>
-  );
-}
-
-export function SearchButton({ closeLabel }: { closeLabel: string }) {
-  const t = useTranslations("Header");
-  const router = useRouter();
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  return (
-    <>
-      <button type="button" aria-label={t("search")} className={ICON_BUTTON} onClick={() => dialog.current?.showModal()}>
-        <Icon name="search" />
-      </button>
-      <Dialog ref={dialog} label={t("searchLabel")} className="inset-x-0 top-0 w-full bg-ink p-4 text-snow">
-        <form
-          className="mx-auto flex max-w-3xl items-center gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const q = String(new FormData(event.currentTarget).get("q")).trim();
-            dialog.current?.close();
-            router.push(q ? `/cards?q=${encodeURIComponent(q)}` : "/cards");
-          }}
-        >
-          <input
-            name="q"
-            type="search"
-            autoFocus
-            maxLength={100}
-            enterKeyHint="search"
-            aria-label={t("searchLabel")}
-            placeholder={t("searchPlaceholder")}
-            className="h-12 min-w-0 flex-1 rounded-lg bg-snow px-4 text-base text-ink placeholder:text-ink/65"
-          />
-          <button type="submit" aria-label={t("search")} className="grid size-12 shrink-0 place-items-center rounded-lg bg-accent text-on-accent">
-            <Icon name="search" />
-          </button>
-          <button type="button" aria-label={closeLabel} className={ICON_BUTTON} onClick={() => dialog.current?.close()}>
-            <Icon name="close" />
-          </button>
-        </form>
       </Dialog>
     </>
   );

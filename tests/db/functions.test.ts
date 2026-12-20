@@ -105,6 +105,32 @@ describe("adjust_stock", () => {
   });
 });
 
+describe("search_suggestions", () => {
+  type Found = { products: { name: string }[]; categories: unknown[] };
+  const find = async (query: string) => {
+    const { data, error } = await visitor.rpc("search_suggestions", { p_query: query });
+    expect(error).toBeNull();
+    return data as Found;
+  };
+  const names = async (query: string) => (await find(query)).products.map((p) => p.name);
+
+  it("finds by name, number and set, without accents or capitals, and follows changes", async () => {
+    const name = "Zzqflabébé Ex";
+    const { data: id } = await save(null, { slug: `${tag}-search`, name, card_number: "004/987" });
+    for (const query of ["zzqfla", "ZZQFLABEBE", "qflabébé", "ex zzqfl", "zzqfl 4/987", "zzqfl 004/98", "zzqfl 4", `zzqfl ${tag}`]) {
+      expect(await names(query), query).toEqual([name]);
+    }
+    for (const query of ["zzqfl 987x", "zzqfl 87", "zzqfl 5/987", "%zzqfl_", "z"]) {
+      expect(await names(query), query).toEqual(query === "%zzqfl_" ? [name] : []);
+    }
+
+    await server.from("categories").update({ name_en: "Wwqrenamed" }).eq("id", set);
+    expect(await names("wwqren zzqfl")).toEqual([name]);
+    await server.from("products").update({ deleted_at: new Date().toISOString() }).eq("id", id!);
+    expect(await names("zzqfl")).toEqual([]);
+  });
+});
+
 describe("access", () => {
   it("keeps visitors out of every function", async () => {
     const results = await Promise.all([
