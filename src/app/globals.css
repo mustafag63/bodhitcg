@@ -6,24 +6,104 @@
 @source not "./admin";
 
 @theme inline {
-  --color-ink: #0e0f12;
-  --color-paper: #ffffff;
-  --color-mist: #f1f2f4;
-  --color-steel: #5a5f6b;
+  --color-ink: #14101f;
+  --color-panel: #211a31;
+  --color-line: #3d3357;
+  --color-edge: #7d7199;
+  --color-muted: #b3a9c6;
+  --color-snow: #f6f3fb;
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-accent-on-ink: var(--accent-on-ink);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--display-font), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+}
+
+/* Headings. The owner picks the font in the admin. */
+@utility display {
+  font-family: var(--display-font), system-ui, sans-serif;
+  font-weight: var(--display-weight);
+  font-stretch: var(--display-stretch);
+  font-synthesis: none;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+/*
+ * The one special effect: light that slides over holo and graded cards. It follows the pointer
+ * on a computer and the scroll position on a phone. Without support there is simply no shine.
+ */
+@utility holo {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: color-dodge;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      rgb(255 94 170 / 0.5) 40%,
+      rgb(255 214 10 / 0.5) 46%,
+      rgb(80 255 190 / 0.5) 52%,
+      rgb(90 150 255 / 0.5) 58%,
+      transparent 68%
+    );
+    background-size: 300% 100%;
+    background-position: 100% 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @media (hover: hover) {
+      &::after {
+        transition:
+          background-position 0.9s ease-out,
+          opacity 0.3s;
+      }
+      .group:is(:hover, :focus-within) &::after {
+        opacity: 1;
+        background-position: 0 0;
+      }
+    }
+    @media (hover: none) {
+      @supports (animation-timeline: view()) {
+        &::after {
+          animation: shine linear both;
+          animation-timeline: view();
+        }
+      }
+    }
+  }
+}
+
+@keyframes shine {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30%,
+  70% {
+    opacity: 1;
+  }
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
 }
 
 @layer base {
+  html {
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-paper font-sans text-ink antialiased;
+    @apply bg-ink font-sans text-snow antialiased;
   }
 
   :focus-visible {
-    outline: 3px solid currentColor;
+    outline: 3px solid var(--accent-on-ink);
     outline-offset: 3px;
   }
 

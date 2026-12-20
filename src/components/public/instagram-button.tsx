@@ -23,7 +23,7 @@ async function copyText(text: string): Promise<boolean> {
 
 /** Instagram cannot receive a prepared message, so it is copied first and pasted by the visitor. */
 export function InstagramButton({ href, message, className }: { href: string; message: string; className: string }) {
-  const t = useTranslations("Jersey");
+  const t = useTranslations("Product");
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
   if (state === "idle") {
@@ -34,9 +34,9 @@ export function InstagramButton({ href, message, className }: { href: string; me
     );
   }
   return (
-    <div className="border-2 border-ink p-4">
+    <div className="rounded-lg border-2 border-edge p-4">
       <p role="status" className="font-semibold">{t(state === "copied" ? "copied" : "copyFailed")}</p>
-      <p className="mt-2 select-all whitespace-pre-line break-words bg-mist p-3 text-sm">{message}</p>
+      <p className="mt-2 select-all whitespace-pre-line break-words rounded bg-ink p-3 text-sm">{message}</p>
       <a href={href} target="_blank" rel="noopener" autoFocus className={`${className} mt-3`}>
         {t("openInstagram")}
       </a>

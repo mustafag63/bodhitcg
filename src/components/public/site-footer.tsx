@@ -34,16 +34,17 @@ export async function SiteFooter() {
   const note = localized(locale, settings.footer_contact_nl, settings.footer_contact_en);
   const copyright = localized(locale, settings.copyright_nl, settings.copyright_en)
     .replaceAll("{year}", String(new Date(now).getFullYear()));
-  const link = "inline-flex min-h-11 items-center text-paper/80 hover:text-paper hover:underline";
+  const disclaimer = localized(locale, settings.disclaimer_nl, settings.disclaimer_en);
+  const link = "inline-flex min-h-11 items-center text-muted hover:text-snow hover:underline";
 
   return (
-    <footer className="bg-ink text-paper">
+    <footer className="border-t border-line bg-panel">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <p className="text-2xl font-extrabold tracking-tight">{settings.site_name}</p>
+        <p className="display text-2xl">{settings.site_name}</p>
         <div className="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {columns.map((column) => (
             <div key={column.id}>
-              {column.title && <h2 className="font-display text-2xl">{column.title}</h2>}
+              {column.title && <h2 className="font-bold">{column.title}</h2>}
               <ul>
                 {column.links.map((item) => (
                   <li key={item.id}>
@@ -59,7 +60,7 @@ export async function SiteFooter() {
           ))}
           {(contact.length > 0 || note) && (
             <div>
-              <h2 className="font-display text-2xl">{t("contact")}</h2>
+              <h2 className="font-bold">{t("contact")}</h2>
               <ul>
                 {contact.map((item) => (
                   <li key={item.href}>
@@ -67,11 +68,16 @@ export async function SiteFooter() {
                   </li>
                 ))}
               </ul>
-              {note && <p className="mt-2 whitespace-pre-line text-paper/80">{note}</p>}
+              {note && <p className="mt-2 whitespace-pre-line text-muted">{note}</p>}
             </div>
           )}
         </div>
-        {copyright && <p className="mt-10 text-sm text-paper/70">{copyright}</p>}
+        {(copyright || disclaimer) && (
+          <div className="mt-10 grid gap-1 text-sm text-muted">
+            {copyright && <p>{copyright}</p>}
+            {disclaimer && <p className="max-w-prose">{disclaimer}</p>}
+          </div>
+        )}
       </div>
     </footer>
   );

@@ -30,7 +30,7 @@ export function Dialog({
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
-      className={`fixed m-0 max-h-none max-w-none backdrop:bg-ink/70 ${className}`}
+      className={`fixed m-0 max-h-none max-w-none backdrop:bg-black/70 ${className}`}
     >
       {children}
     </dialog>

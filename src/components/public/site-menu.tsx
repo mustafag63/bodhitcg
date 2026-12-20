@@ -6,7 +6,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { Dialog } from "./dialog";
 import { Icon } from "./icons";
 
-type Group = { id: string; name: string; href: string; clubs: { id: string; name: string; href: string }[] };
+type Group = { id: string; name: string; href: string; sets: { id: string; name: string; href: string }[] };
 export type MenuEntry =
   | { id: string; label: string; href: string; external: boolean; groups?: undefined }
   | { id: string; label: string; groups: Group[] };
@@ -35,7 +35,7 @@ function MenuLink({
   );
 }
 
-/** Desktop menu. Competitions opens a panel with every league and its clubs. */
+/** Desktop menu. Sets opens a panel with every era and its sets. */
 export function SiteMenu({ menu }: { menu: MenuEntry[] }) {
   const t = useTranslations("Header");
   const [open, setOpen] = useState<string | null>(null);
@@ -59,7 +59,7 @@ export function SiteMenu({ menu }: { menu: MenuEntry[] }) {
     };
   }, [open]);
 
-  const item = "inline-flex h-16 items-center gap-1 px-3 font-semibold hover:text-accent-on-ink";
+  const item = "inline-flex h-16 items-center gap-1 px-2.5 font-semibold hover:text-accent-on-ink";
 
   return (
     <nav ref={nav} aria-label={t("mainMenu")} className="mr-auto hidden lg:block">
@@ -80,19 +80,19 @@ export function SiteMenu({ menu }: { menu: MenuEntry[] }) {
               <div
                 id={`menu-${entry.id}`}
                 hidden={open !== entry.id}
-                className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-paper/15 bg-ink shadow-xl"
+                className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-y border-line bg-panel"
               >
                 <ul className="mx-auto max-w-7xl columns-3 gap-8 px-6 py-8 xl:columns-4">
                   {entry.groups.map((group) => (
                     <li key={group.id} className="mb-6 break-inside-avoid">
-                      <Link href={group.href} onClick={() => setOpen(null)} className="font-display text-2xl leading-tight hover:text-accent-on-ink">
+                      <Link href={group.href} onClick={() => setOpen(null)} className="font-bold hover:text-accent-on-ink">
                         {group.name}
                       </Link>
                       <ul className="mt-1">
-                        {group.clubs.map((club) => (
-                          <li key={club.id}>
-                            <Link href={club.href} onClick={() => setOpen(null)} className="inline-block py-1 text-paper/80 hover:text-paper hover:underline">
-                              {club.name}
+                        {group.sets.map((set) => (
+                          <li key={set.id}>
+                            <Link href={set.href} onClick={() => setOpen(null)} className="inline-block py-1 text-muted hover:text-snow hover:underline">
+                              {set.name}
                             </Link>
                           </li>
                         ))}
@@ -117,19 +117,19 @@ export function MobileMenu({ menu, closeLabel }: { menu: MenuEntry[]; closeLabel
   const t = useTranslations("Header");
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
-  const row = "flex min-h-14 w-full items-center font-display text-3xl";
+  const row = "flex min-h-14 w-full items-center display text-2xl";
 
   return (
     <>
       <button type="button" aria-label={t("openMenu")} className={`${ICON_BUTTON} lg:hidden`} onClick={() => dialog.current?.showModal()}>
         <Icon name="menu" />
       </button>
-      <Dialog ref={dialog} label={t("mainMenu")} className="inset-y-0 left-0 h-dvh w-full max-w-sm overflow-y-auto bg-ink p-4 text-paper">
+      <Dialog ref={dialog} label={t("mainMenu")} className="inset-y-0 left-0 h-dvh w-full max-w-sm overflow-y-auto bg-ink p-4 text-snow">
         <button type="button" aria-label={closeLabel} className={`${ICON_BUTTON} -ml-2 -mt-1`} onClick={close}>
           <Icon name="close" />
         </button>
         <nav aria-label={t("mainMenu")}>
-          <ul className="mt-2 divide-y divide-paper/15">
+          <ul className="mt-2 divide-y divide-line">
             {menu.map((entry) => (
               <li key={entry.id}>
                 {entry.groups ? (
@@ -145,10 +145,10 @@ export function MobileMenu({ menu, closeLabel }: { menu: MenuEntry[]; closeLabel
                             {group.name}
                           </Link>
                           <ul className="border-l-2 border-accent-on-ink pl-4">
-                            {group.clubs.map((club) => (
-                              <li key={club.id}>
-                                <Link href={club.href} onClick={close} className="flex min-h-11 items-center text-paper/85">
-                                  {club.name}
+                            {group.sets.map((set) => (
+                              <li key={set.id}>
+                                <Link href={set.href} onClick={close} className="flex min-h-11 items-center text-muted">
+                                  {set.name}
                                 </Link>
                               </li>
                             ))}
@@ -179,14 +179,14 @@ export function SearchButton({ closeLabel }: { closeLabel: string }) {
       <button type="button" aria-label={t("search")} className={ICON_BUTTON} onClick={() => dialog.current?.showModal()}>
         <Icon name="search" />
       </button>
-      <Dialog ref={dialog} label={t("searchLabel")} className="inset-x-0 top-0 w-full bg-ink p-4 text-paper">
+      <Dialog ref={dialog} label={t("searchLabel")} className="inset-x-0 top-0 w-full bg-ink p-4 text-snow">
         <form
           className="mx-auto flex max-w-3xl items-center gap-2"
           onSubmit={(event) => {
             event.preventDefault();
             const q = String(new FormData(event.currentTarget).get("q")).trim();
             dialog.current?.close();
-            router.push(q ? `/jerseys?q=${encodeURIComponent(q)}` : "/jerseys");
+            router.push(q ? `/cards?q=${encodeURIComponent(q)}` : "/cards");
           }}
         >
           <input
@@ -197,9 +197,9 @@ export function SearchButton({ closeLabel }: { closeLabel: string }) {
             enterKeyHint="search"
             aria-label={t("searchLabel")}
             placeholder={t("searchPlaceholder")}
-            className="h-12 min-w-0 flex-1 bg-paper px-4 text-base text-ink placeholder:text-steel"
+            className="h-12 min-w-0 flex-1 rounded-lg bg-snow px-4 text-base text-ink placeholder:text-ink/65"
           />
-          <button type="submit" aria-label={t("search")} className="grid size-12 shrink-0 place-items-center bg-accent text-on-accent">
+          <button type="submit" aria-label={t("search")} className="grid size-12 shrink-0 place-items-center rounded-lg bg-accent text-on-accent">
             <Icon name="search" />
           </button>
           <button type="button" aria-label={closeLabel} className={ICON_BUTTON} onClick={() => dialog.current?.close()}>

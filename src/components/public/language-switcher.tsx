@@ -31,7 +31,7 @@ export function LanguageLinks({ href }: { href: string }) {
           scroll={false}
           aria-label={LANGUAGE_NAMES[locale]}
           aria-current={locale === current ? "true" : undefined}
-          className="grid h-11 w-9 place-items-center text-sm font-semibold uppercase text-paper/70 hover:text-paper aria-[current]:text-accent-on-ink sm:w-11"
+          className="grid h-11 w-9 place-items-center text-sm font-semibold uppercase text-muted hover:text-snow aria-[current]:text-accent-on-ink sm:w-11"
         >
           {locale}
         </Link>

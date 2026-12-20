@@ -16,11 +16,11 @@ export default function GlobalNotFound() {
       <body className="grid min-h-dvh content-center gap-12 px-4 py-16 sm:px-6">
         {([["nl", nl], ["en", en]] as const).map(([locale, messages]) => (
           <section key={locale} lang={locale}>
-            <h1 className="font-display text-6xl leading-none">{messages.NotFound.title}</h1>
-            <p className="mt-2 max-w-prose text-steel">{messages.NotFound.body}</p>
+            <h1 className="display text-balance text-4xl">{messages.NotFound.title}</h1>
+            <p className="mt-2 max-w-prose text-muted">{messages.NotFound.body}</p>
             <Link
               href={`/${locale}`}
-              className="mt-4 inline-flex min-h-12 items-center bg-accent px-6 font-semibold text-on-accent"
+              className="mt-4 inline-flex min-h-12 items-center rounded-lg bg-accent px-6 font-semibold text-on-accent"
             >
               {messages.NotFound.home}
             </Link>

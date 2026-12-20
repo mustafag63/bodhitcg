@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   images: {
     remotePatterns: supabaseHost
-      ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/jerseys/**" }]
+      ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/products/**" }]
       : [],
   },
   experimental: {
@@ -27,6 +27,13 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async redirects() {
+    // The site started out with football jerseys. Old links go to the overview.
+    return [
+      { source: "/jerseys/:path*", destination: "/nl/cards", permanent: true },
+      { source: "/:locale(nl|en)/jerseys/:path*", destination: "/:locale/cards", permanent: true },
+    ];
   },
   async headers() {
     return [

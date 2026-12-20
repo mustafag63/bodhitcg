@@ -8,7 +8,7 @@ import { Dialog } from "./dialog";
 import { Icon } from "./icons";
 
 type Choice = { value: string; label: string };
-export type FilterGroup = { name: string; label: string; options: Choice[] };
+export type FilterGroup = { name: string; label: string; options: Choice[]; open?: boolean };
 type PanelProps = { groups: FilterGroup[]; categories: Choice[]; count: number };
 
 function useFilters() {
@@ -22,7 +22,7 @@ function useFilters() {
     next.delete("page");
     const query = next.toString();
     window.history.replaceState(null, "", query ? `?${query}` : window.location.pathname);
-    router.replace(query ? `/jerseys?${query}` : "/jerseys", { scroll: false });
+    router.replace(query ? `/cards?${query}` : "/cards", { scroll: false });
   }
 
   return {
@@ -44,12 +44,12 @@ function useFilters() {
   };
 }
 
-const LEGEND = "font-display text-2xl leading-none";
+const LEGEND = "font-bold";
 const CHECK_ROW = "flex min-h-11 cursor-pointer items-center gap-3 lg:min-h-9";
-const CHECK = "size-5 shrink-0 accent-ink";
+const CHECK = "size-5 shrink-0 accent-accent-on-ink";
 
 export function FilterPanel({ groups, categories }: PanelProps) {
-  const t = useTranslations("Jerseys");
+  const t = useTranslations("Cards");
   const { params, toggle, set, clear } = useFilters();
 
   const chips = [
@@ -60,11 +60,10 @@ export function FilterPanel({ groups, categories }: PanelProps) {
       }),
     ),
     ...categories.filter((c) => c.value === params.get("category")).map((c) => ({ ...c, name: "category" })),
-    ...(params.get("retro") === "1" ? [{ name: "retro", value: "1", label: t("retroOnly") }] : []),
   ];
 
   return (
-    <div className="grid gap-6">
+    <div className="grid gap-5">
       {chips.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {chips.map((chip) => (
@@ -73,7 +72,7 @@ export function FilterPanel({ groups, categories }: PanelProps) {
               type="button"
               aria-label={t("remove", { name: chip.label })}
               onClick={() => toggle(chip.name, chip.value)}
-              className="inline-flex min-h-9 items-center gap-1.5 bg-ink px-3 text-sm font-medium text-paper"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-snow px-3 text-sm font-medium text-ink"
             >
               {chip.label}
               <Icon name="close" className="size-3.5" />
@@ -91,7 +90,7 @@ export function FilterPanel({ groups, categories }: PanelProps) {
           <select
             value={categories.some((c) => c.value === params.get("category")) ? params.get("category")! : ""}
             onChange={(event) => set("category", event.target.value)}
-            className="h-12 border-2 border-ink bg-paper px-3 text-base"
+            className="h-12 rounded-lg border border-edge bg-panel px-3 text-base"
           >
             <option value="">{t("anyCategory")}</option>
             {categories.map((c) => (
@@ -104,22 +103,7 @@ export function FilterPanel({ groups, categories }: PanelProps) {
       {groups
         .filter((group) => group.options.length > 0)
         .map((group) => (
-          <fieldset key={group.name}>
-            <legend className={LEGEND}>{group.label}</legend>
-            <div className="-mx-1 mt-2 max-h-60 overflow-y-auto px-1">
-              {group.options.map((option) => (
-                <label key={option.value} className={CHECK_ROW}>
-                  <input
-                    type="checkbox"
-                    className={CHECK}
-                    checked={params.getAll(group.name).includes(option.value)}
-                    onChange={() => toggle(group.name, option.value)}
-                  />
-                  {option.label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <CheckGroup key={group.name} group={group} chosen={params.getAll(group.name)} onToggle={(value) => toggle(group.name, value)} />
         ))}
 
       <fieldset>
@@ -130,12 +114,28 @@ export function FilterPanel({ groups, categories }: PanelProps) {
           ))}
         </div>
       </fieldset>
-
-      <label className={CHECK_ROW}>
-        <input type="checkbox" className={CHECK} checked={params.get("retro") === "1"} onChange={() => toggle("retro", "1")} />
-        <span className="font-semibold">{t("retroOnly")}</span>
-      </label>
     </div>
+  );
+}
+
+/** Closed by default past the first few, so the list stays short on a phone. */
+function CheckGroup({ group, chosen, onToggle }: { group: FilterGroup; chosen: string[]; onToggle: (value: string) => void }) {
+  const [open, setOpen] = useState(group.open || chosen.length > 0);
+  return (
+    <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className="group border-t border-line pt-3">
+      <summary className={`${LEGEND} flex min-h-9 cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden`}>
+        {group.label}
+        <Icon name="chevron" className="size-5 text-muted transition-transform group-open:rotate-180" />
+      </summary>
+      <div role="group" aria-label={group.label} className="-mx-1 max-h-64 overflow-y-auto px-1">
+        {group.options.map((option) => (
+          <label key={option.value} className={CHECK_ROW}>
+            <input type="checkbox" className={CHECK} checked={chosen.includes(option.value)} onChange={() => onToggle(option.value)} />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </details>
   );
 }
 
@@ -155,14 +155,14 @@ function PriceInput({ label, value, onCommit }: { label: string; value: string; 
         onChange={(event) => setDraft(event.target.value.replace(/\D/g, "").slice(0, 6))}
         onBlur={commit}
         onKeyDown={(event) => event.key === "Enter" && commit()}
-        className="h-12 w-full border-2 border-ink px-3 text-base"
+        className="h-12 w-full rounded-lg border border-edge bg-panel px-3 text-base"
       />
     </label>
   );
 }
 
 export function MobileFilters(props: PanelProps) {
-  const t = useTranslations("Jerseys");
+  const t = useTranslations("Cards");
   const common = useTranslations("Common");
   const params = useSearchParams();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -173,15 +173,15 @@ export function MobileFilters(props: PanelProps) {
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="inline-flex min-h-12 items-center gap-2 bg-ink px-4 font-semibold text-paper lg:hidden"
+        className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-snow px-4 font-semibold text-ink lg:hidden"
       >
         <Icon name="filter" className="size-5" />
         {active ? t("filtersActive", { count: active }) : t("filters")}
       </button>
-      <Dialog ref={dialog} label={t("filters")} className="inset-y-0 right-0 left-auto h-dvh w-full max-w-md bg-paper text-ink">
+      <Dialog ref={dialog} label={t("filters")} className="inset-y-0 right-0 left-auto h-dvh w-full max-w-md bg-ink text-snow">
         <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between border-b-2 border-ink pl-4">
-            <h2 className="font-display text-3xl">{t("filters")}</h2>
+          <div className="flex items-center justify-between border-b border-line pl-4">
+            <h2 className="display text-xl">{t("filters")}</h2>
             <button type="button" aria-label={common("close")} className="grid size-14 place-items-center" onClick={() => dialog.current?.close()}>
               <Icon name="close" />
             </button>
@@ -190,7 +190,7 @@ export function MobileFilters(props: PanelProps) {
             <FilterPanel {...props} />
           </div>
           <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-            <button type="button" aria-live="polite" onClick={() => dialog.current?.close()} className="min-h-13 w-full bg-accent font-semibold text-on-accent">
+            <button type="button" aria-live="polite" onClick={() => dialog.current?.close()} className="min-h-13 w-full rounded-lg bg-accent font-semibold text-on-accent">
               {t("show", { count: props.count })}
             </button>
           </div>
@@ -201,7 +201,7 @@ export function MobileFilters(props: PanelProps) {
 }
 
 export function SortSelect() {
-  const t = useTranslations("Jerseys");
+  const t = useTranslations("Cards");
   const { params, set } = useFilters();
   const options = [
     ["", t("sortNewest")],
@@ -215,7 +215,7 @@ export function SortSelect() {
       aria-label={t("sort")}
       value={options.some(([value]) => value === current) ? current : ""}
       onChange={(event) => set("sort", event.target.value)}
-      className="h-12 min-w-0 border-2 border-ink bg-paper px-3 text-base"
+      className="h-12 min-w-0 rounded-lg border border-edge bg-panel px-3 text-base"
     >
       {options.map(([value, label]) => (
         <option key={value} value={value}>{label}</option>
