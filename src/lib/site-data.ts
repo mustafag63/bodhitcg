@@ -24,7 +24,7 @@ export async function getSite() {
     db.from("footer_links").select("*").order("position"),
     db
       .from("pages")
-      .select("id, slug, system_key, title_nl, title_en, meta_title_nl, meta_title_en, meta_description_nl, meta_description_en"),
+      .select("id, slug, system_key, title_nl, title_en, meta_title_nl, meta_title_en, meta_description_nl, meta_description_en, og_image_path"),
     loadCategories(db),
   ]);
   const error = settings.error ?? menu.error ?? columns.error ?? links.error ?? pages.error;

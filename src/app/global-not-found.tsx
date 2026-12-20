@@ -7,7 +7,7 @@ import { DEFAULT_THEME, themeToCssVars } from "@/lib/theme";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
-export const metadata: Metadata = { title: `404 | ${DEFAULT_SITE_NAME}` };
+export const metadata: Metadata = { title: `404 | ${DEFAULT_SITE_NAME}`, icons: { icon: "/icon.svg" } };
 
 /** For addresses outside /nl and /en, where the visitor's language is unknown. */
 export default function GlobalNotFound() {

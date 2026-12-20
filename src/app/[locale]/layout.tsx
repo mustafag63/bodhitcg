@@ -5,6 +5,8 @@ import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader } from "@/components/public/site-header";
 import { routing } from "@/i18n/routing";
 import { localized } from "@/lib/format";
+import { imageUrl } from "@/lib/images";
+import { shareMeta } from "@/lib/share-meta";
 import { getSite } from "@/lib/site-data";
 import { siteUrl } from "@/lib/site-url";
 import { INK, themeToCssVars } from "@/lib/theme";
@@ -19,15 +21,19 @@ export async function generateMetadata(): Promise<Metadata> {
   const [locale, t, { settings, pages }] = await Promise.all([getLocale(), getTranslations("Home"), getSite()]);
   const home = pages.find((p) => p.systemKey === "home");
   const name = settings.site_name;
+  const title = (home && localized(locale, home.meta_title_nl, home.meta_title_en)) || name;
+  const icon = settings.favicon_path ? imageUrl(settings.favicon_path) : "/icon.svg";
   return {
+    ...(await shareMeta({
+      title,
+      description:
+        (home && localized(locale, home.meta_description_nl, home.meta_description_en)) || t("metaDescription"),
+      path: "",
+      page: home,
+    })),
     metadataBase: new URL(siteUrl()),
-    title: {
-      default: (home && localized(locale, home.meta_title_nl, home.meta_title_en)) || name,
-      template: `%s | ${name}`,
-    },
-    description:
-      (home && localized(locale, home.meta_description_nl, home.meta_description_en)) || t("metaDescription"),
-    openGraph: { siteName: name, type: "website" },
+    title: { default: title, template: `%s | ${name}` },
+    icons: { icon, ...(settings.favicon_path && { apple: icon }) },
   };
 }
 

@@ -11,6 +11,7 @@ import { fillTemplate, instagramUrl, whatsappUrl } from "@/lib/contact";
 import { formatPrice, localized } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import { categoryHref } from "@/lib/links";
+import { shareMeta } from "@/lib/share-meta";
 import { getNow, getProduct, getProducts, getSite } from "@/lib/site-data";
 import { siteUrl } from "@/lib/site-url";
 
@@ -41,14 +42,8 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/cards/[s
   ]
     .filter(Boolean)
     .join(", ");
-  const url = `${siteUrl()}/${locale}/cards/${slug}`;
-  return {
-    title,
-    description,
-    alternates: { canonical: url },
-    openGraph: { title, description, url, type: "website", locale: locale === "nl" ? "nl_NL" : "en_GB" },
-    twitter: { card: "summary_large_image" },
-  };
+  // The picture comes from opengraph-image.tsx next to this file.
+  return shareMeta({ title, description, path: `/cards/${slug}`, page: "own" });
 }
 
 const BUTTON = "flex min-h-14 w-full items-center justify-center rounded-lg px-6 text-center text-lg font-bold";

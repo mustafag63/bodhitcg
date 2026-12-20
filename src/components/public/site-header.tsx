@@ -5,6 +5,7 @@ import { nameOf } from "@/lib/catalog";
 import { localized } from "@/lib/format";
 import { categoryHref, resolveLink } from "@/lib/links";
 import { getSets, getSite } from "@/lib/site-data";
+import { Logo } from "./logo";
 import { LanguageLinks, LanguageSwitcher } from "./language-switcher";
 import { type MenuEntry, MobileMenu, SearchButton, SiteMenu } from "./site-menu";
 
@@ -42,7 +43,7 @@ export async function SiteHeader() {
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-1 px-2 sm:px-6">
           <MobileMenu menu={menu} closeLabel={t("close")} />
           <Link href="/" className="mr-auto whitespace-nowrap px-1 display text-lg lg:mr-6">
-            {settings.site_name}
+            <Logo settings={settings} />
           </Link>
           <SiteMenu menu={menu} />
           <SearchButton closeLabel={t("close")} />

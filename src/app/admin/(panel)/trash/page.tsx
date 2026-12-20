@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/admin/page-header";
 import { RestoreButton } from "@/components/admin/restore-button";
+import { SECTION_INFO } from "@/components/admin/section-info";
+import type { SectionType } from "@/lib/admin-input";
 import { authorizedDb } from "@/lib/auth/session";
 
 export const instant = false;
@@ -12,14 +14,26 @@ const LIST_NAMES: Record<string, string> = {
   grader: "Grading company", badge: "Badge",
 };
 
+const titled = (row: { id: string; title_nl: string; title_en: string; deleted_at: string | null }, unnamed = "Without title") => ({
+  id: row.id,
+  name: row.title_en || row.title_nl || unnamed,
+  deletedAt: row.deleted_at!,
+});
+
 export default async function TrashPage() {
   const db = await authorizedDb();
-  const [products, categories, options] = await Promise.all([
+  const [products, categories, options, pages, slides, sections, columns, menu, footer] = await Promise.all([
     db.from("products").select("id, name, card_number, deleted_at").not("deleted_at", "is", null),
     db.from("categories").select("id, name_nl, name_en, deleted_at").not("deleted_at", "is", null),
     db.from("list_options").select("id, list, name_nl, name_en, deleted_at").not("deleted_at", "is", null),
+    db.from("pages").select("id, title_nl, title_en, deleted_at").not("deleted_at", "is", null),
+    db.from("hero_slides").select("id, title_nl, title_en, deleted_at").not("deleted_at", "is", null),
+    db.from("home_sections").select("id, type, title_nl, title_en, deleted_at").not("deleted_at", "is", null),
+    db.from("footer_columns").select("id, title_nl, title_en, deleted_at").not("deleted_at", "is", null),
+    db.from("menu_items").select("id, label_nl, label_en, deleted_at").not("deleted_at", "is", null),
+    db.from("footer_links").select("id, label_nl, label_en, deleted_at").not("deleted_at", "is", null),
   ]);
-  const error = products.error ?? categories.error ?? options.error;
+  const error = [products, categories, options, pages, slides, sections, columns, menu, footer].find((r) => r.error)?.error;
   if (error) throw error;
 
   const now = new Date().getTime();
@@ -34,6 +48,14 @@ export default async function TrashPage() {
     ...options.data!.map((o) => ({
       table: "list_options" as const, id: o.id, kind: LIST_NAMES[o.list], deletedAt: o.deleted_at!, name: o.name_en || o.name_nl,
     })),
+    ...pages.data!.map((p) => ({ table: "pages" as const, kind: "Page", ...titled(p) })),
+    ...slides.data!.map((s) => ({ table: "hero_slides" as const, kind: "Slide", ...titled(s) })),
+    ...sections.data!.map((s) => ({
+      table: "home_sections" as const, kind: "Homepage section", ...titled(s, SECTION_INFO[s.type as SectionType].name),
+    })),
+    ...columns.data!.map((c) => ({ table: "footer_columns" as const, kind: "Footer column", ...titled(c) })),
+    ...menu.data!.map((m) => ({ table: "menu_items" as const, kind: "Menu item", ...titled({ ...m, title_nl: m.label_nl, title_en: m.label_en }) })),
+    ...footer.data!.map((l) => ({ table: "footer_links" as const, kind: "Footer link", ...titled({ ...l, title_nl: l.label_nl, title_en: l.label_en }) })),
   ].toSorted((a, b) => b.deletedAt.localeCompare(a.deletedAt));
 
   return (

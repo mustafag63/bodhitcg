@@ -9,6 +9,7 @@ import {
 } from "@/lib/catalog";
 import { localized } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
+import { shareMeta } from "@/lib/share-meta";
 import { getProducts, getLists, getNow, getSite } from "@/lib/site-data";
 
 const PER_PAGE = 24;
@@ -17,11 +18,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const [locale, { pages }] = await Promise.all([getLocale(), getSite()]);
   const page = pages.find((p) => p.systemKey === "cards");
   if (!page) return {};
-  const title = localized(locale, page.title_nl, page.title_en);
-  return {
-    title: localized(locale, page.meta_title_nl, page.meta_title_en) || title,
+  return shareMeta({
+    title: localized(locale, page.meta_title_nl, page.meta_title_en) || localized(locale, page.title_nl, page.title_en),
     description: localized(locale, page.meta_description_nl, page.meta_description_en),
-  };
+    path: "/cards",
+    page,
+  });
 }
 
 export default async function CardsPage({ searchParams }: PageProps<"/[locale]/cards">) {

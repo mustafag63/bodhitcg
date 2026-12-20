@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { localized } from "@/lib/format";
 import { resolveLink } from "@/lib/links";
 import { getNow, getSite } from "@/lib/site-data";
+import { Logo } from "./logo";
 
 const socialLinks = z.array(z.object({ name: z.string().min(1), url: z.url({ protocol: /^https?$/ }) }));
 
@@ -40,7 +41,7 @@ export async function SiteFooter() {
   return (
     <footer className="border-t border-line bg-panel">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-        <p className="display text-2xl">{settings.site_name}</p>
+        <p className="display text-2xl"><Logo settings={settings} /></p>
         <div className="mt-6 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {columns.map((column) => (
             <div key={column.id}>

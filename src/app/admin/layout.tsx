@@ -7,6 +7,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s | Admin" },
+  icons: { icon: "/icon.svg" },
   robots: { index: false, follow: false },
 };
 
