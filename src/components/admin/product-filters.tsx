@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
-export function JerseyFilters({ clubs }: { clubs: { slug: string; name: string }[] }) {
+export function ProductFilters({ sets, types }: { types: { slug: string; name: string }[]; sets: { slug: string; name: string }[] }) {
   const router = useRouter();
   const params = useSearchParams();
   const [text, setText] = useState(params.get("q") ?? "");
@@ -18,17 +18,17 @@ export function JerseyFilters({ clubs }: { clubs: { slug: string; name: string }
     if (value) next.set(key, value);
     else next.delete(key);
     next.delete("page");
-    router.replace(`/admin/jerseys?${next}`, { scroll: false });
+    router.replace(`/admin/products?${next}`, { scroll: false });
   }
 
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_auto_auto]">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
       <div className="relative col-span-2 sm:col-span-1">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <Input
           type="search"
-          aria-label="Search jerseys"
-          placeholder="Search club, season or player"
+          aria-label="Search products"
+          placeholder="Search name or number, such as 199/165"
           className="pl-9"
           value={text}
           onChange={(event) => {
@@ -45,12 +45,20 @@ export function JerseyFilters({ clubs }: { clubs: { slug: string; name: string }
         <NativeSelectOption value="reserved">Reserved</NativeSelectOption>
         <NativeSelectOption value="sold">Sold</NativeSelectOption>
       </NativeSelect>
-      <NativeSelect aria-label="Club" value={params.get("club") ?? ""} onChange={(e) => apply("club", e.target.value)}>
-        <NativeSelectOption value="">All clubs</NativeSelectOption>
-        {clubs.map((club) => (
-          <NativeSelectOption key={club.slug} value={club.slug}>{club.name}</NativeSelectOption>
+      <NativeSelect aria-label="Type" value={params.get("type") ?? ""} onChange={(e) => apply("type", e.target.value)}>
+        <NativeSelectOption value="">All types</NativeSelectOption>
+        {types.map((type) => (
+          <NativeSelectOption key={type.slug} value={type.slug}>{type.name}</NativeSelectOption>
         ))}
       </NativeSelect>
+      <div className="col-span-2 sm:col-span-1">
+        <NativeSelect aria-label="Set" value={params.get("set") ?? ""} onChange={(e) => apply("set", e.target.value)}>
+          <NativeSelectOption value="">All sets</NativeSelectOption>
+          {sets.map((set) => (
+            <NativeSelectOption key={set.slug} value={set.slug}>{set.name}</NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </div>
     </div>
   );
 }

@@ -34,7 +34,7 @@ export function ImageUploader({
   async function add(files: File[]) {
     const room = single ? 1 : MAX_IMAGES - images.length - waiting.current;
     const photos = files.filter((f) => f.type.startsWith("image/") || /\.hei[cf]$/i.test(f.name));
-    if (photos.length > room) toast.error(`You can use at most ${MAX_IMAGES} photos per jersey.`);
+    if (photos.length > room) toast.error(`You can use at most ${MAX_IMAGES} photos per product.`);
     const batch = photos.slice(0, Math.max(0, room));
     count(batch.length);
     // One by one: phones run out of memory when they open many large photos at once.
@@ -78,9 +78,9 @@ export function ImageUploader({
           const index = images.findIndex((i) => i.path === image.path);
           return (
             <>
-              <div className="relative aspect-4/5 bg-muted">
+              <div className="relative aspect-[63/88] bg-muted">
                 {/* eslint-disable-next-line @next/next/no-img-element -- shown once, straight after upload */}
-                <img src={image.url} alt={`Photo ${index + 1}`} className="size-full object-cover" />
+                <img src={image.url} alt={`Photo ${index + 1}`} className="size-full object-contain" />
                 {index === 0 && !single && (
                   <span className="absolute left-2 top-2 rounded-sm bg-brand px-2 py-0.5 text-xs font-bold text-ink">
                     Cover

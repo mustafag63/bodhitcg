@@ -24,7 +24,7 @@ export default async function EditCategoryPage({ params }: PageProps<"/admin/cat
         id={id}
         slug={category.slug}
         mains={categories.filter((c) => !c.parentId)}
-        conditions={lists.condition}
+        ruleOptions={{ type: lists.type, language: lists.language }}
         hasChildren={categories.some((c) => c.parentId === id)}
         initial={{
           nameNl: category.nl,

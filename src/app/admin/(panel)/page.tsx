@@ -19,7 +19,7 @@ export default async function DashboardPage() {
     Promise.all(
       STATUSES.map(async ({ key }) => {
         const { count, error } = await db
-          .from("jerseys")
+          .from("products")
           .select("id", { count: "exact", head: true })
           .eq("status", key)
           .is("deleted_at", null);
@@ -28,9 +28,9 @@ export default async function DashboardPage() {
       }),
     ),
     db
-      .from("jerseys")
+      .from("products")
       .select(
-        "id, status, created_at, club:categories!jerseys_club_id_fkey(name_en, name_nl), season:list_options!jerseys_season_id_fkey(name_en, name_nl), type:list_options!jerseys_type_id_fkey(name_en, name_nl), images:jersey_images(storage_path, position)",
+        "id, name, card_number, status, created_at, images:product_images(storage_path, position)",
       )
       .is("deleted_at", null)
       .order("created_at", { ascending: false })
@@ -45,9 +45,9 @@ export default async function DashboardPage() {
     <>
       <PageHeader title="Dashboard">
         <Button asChild>
-          <Link href="/admin/jerseys/new">
+          <Link href="/admin/products/new">
             <Plus aria-hidden />
-            Add jersey
+            Add product
           </Link>
         </Button>
       </PageHeader>
@@ -63,7 +63,7 @@ export default async function DashboardPage() {
         {STATUSES.map(({ key, label }, i) => (
           <li key={key}>
             <Link
-              href={`/admin/jerseys?status=${key}`}
+              href={`/admin/products?status=${key}`}
               className="block rounded-xl border bg-card p-4 hover:border-foreground"
             >
               <span className="block text-3xl font-extrabold tabular-nums">{counts[i]}</span>
@@ -76,26 +76,23 @@ export default async function DashboardPage() {
       <h2 className="mb-3 mt-8 text-lg font-bold">Recently added</h2>
       {recent.data.length === 0 ? (
         <p className="rounded-xl border border-dashed p-6 text-muted-foreground">
-          No jerseys yet. Add your first one to see it here.
+          No products yet. Add your first one to see it here.
         </p>
       ) : (
         <ul className="divide-y rounded-xl border bg-card">
-          {recent.data.map((jersey) => {
-            const cover = jersey.images.toSorted((a, b) => a.position - b.position)[0];
-            const name = [jersey.club, jersey.season, jersey.type]
-              .map((part) => part && (part.name_en || part.name_nl))
-              .filter(Boolean)
-              .join(" ");
+          {recent.data.map((product) => {
+            const cover = product.images.toSorted((a, b) => a.position - b.position)[0];
+            const name = [product.name, product.card_number].filter(Boolean).join(" ");
             return (
-              <li key={jersey.id}>
-                <Link href={`/admin/jerseys/${jersey.id}`} className="flex items-center gap-3 p-3">
+              <li key={product.id}>
+                <Link href={`/admin/products/${product.id}`} className="flex items-center gap-3 p-3">
                   <span className="relative h-15 w-12 shrink-0 overflow-hidden rounded-md bg-muted">
                     {cover && (
                       <Image src={imageUrl(cover.storage_path)} alt="" fill sizes="48px" className="object-cover" />
                     )}
                   </span>
                   <span className="min-w-0 flex-1 text-pretty font-medium leading-snug">{name}</span>
-                  <span className="text-sm capitalize text-muted-foreground">{jersey.status}</span>
+                  <span className="text-sm capitalize text-muted-foreground">{product.status}</span>
                 </Link>
               </li>
             );

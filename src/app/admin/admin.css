@@ -29,28 +29,28 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-brand: #ffd60a;
-  --color-ink: #0e0f12;
+  --color-ink: #14101f;
 }
 
 :root {
   --background: #f6f7f8;
-  --foreground: #0e0f12;
+  --foreground: #14101f;
   --card: #ffffff;
-  --card-foreground: #0e0f12;
+  --card-foreground: #14101f;
   --popover: #ffffff;
-  --popover-foreground: #0e0f12;
-  --primary: #0e0f12;
+  --popover-foreground: #14101f;
+  --primary: #14101f;
   --primary-foreground: #ffffff;
   --secondary: #eceef1;
-  --secondary-foreground: #0e0f12;
+  --secondary-foreground: #14101f;
   --muted: #eceef1;
   --muted-foreground: #5a5f6b;
   --accent: #eceef1;
-  --accent-foreground: #0e0f12;
+  --accent-foreground: #14101f;
   --destructive: #c01f2e;
   --border: #dcdfe4;
   --input: #b9bec7;
-  --ring: #0e0f12;
+  --ring: #14101f;
 }
 
 @layer base {

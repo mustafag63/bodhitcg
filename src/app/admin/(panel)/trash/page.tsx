@@ -8,29 +8,25 @@ export const metadata: Metadata = { title: "Trash" };
 
 const DAY = 86_400_000;
 const LIST_NAMES: Record<string, string> = {
-  type: "Type", condition: "Condition", size: "Size", season: "Season", badge: "Badge",
+  type: "Product type", sealed_kind: "Sealed kind", language: "Language", rarity: "Rarity", condition: "Condition",
+  grader: "Grading company", badge: "Badge",
 };
 
 export default async function TrashPage() {
   const db = await authorizedDb();
-  const [jerseys, categories, options] = await Promise.all([
-    db
-      .from("jerseys")
-      .select(
-        "id, deleted_at, club:categories!jerseys_club_id_fkey(name_nl, name_en), season:list_options!jerseys_season_id_fkey(name_nl), type:list_options!jerseys_type_id_fkey(name_nl, name_en)",
-      )
-      .not("deleted_at", "is", null),
+  const [products, categories, options] = await Promise.all([
+    db.from("products").select("id, name, card_number, deleted_at").not("deleted_at", "is", null),
     db.from("categories").select("id, name_nl, name_en, deleted_at").not("deleted_at", "is", null),
     db.from("list_options").select("id, list, name_nl, name_en, deleted_at").not("deleted_at", "is", null),
   ]);
-  const error = jerseys.error ?? categories.error ?? options.error;
+  const error = products.error ?? categories.error ?? options.error;
   if (error) throw error;
 
   const now = new Date().getTime();
   const items = [
-    ...jerseys.data!.map((j) => ({
-      table: "jerseys" as const, id: j.id, kind: "Jersey", deletedAt: j.deleted_at!,
-      name: [j.club?.name_en || j.club?.name_nl, j.season?.name_nl, j.type?.name_en || j.type?.name_nl].filter(Boolean).join(" "),
+    ...products.data!.map((p) => ({
+      table: "products" as const, id: p.id, kind: "Product", deletedAt: p.deleted_at!,
+      name: [p.name, p.card_number].filter(Boolean).join(" "),
     })),
     ...categories.data!.map((c) => ({
       table: "categories" as const, id: c.id, kind: "Category", deletedAt: c.deleted_at!, name: c.name_en || c.name_nl,

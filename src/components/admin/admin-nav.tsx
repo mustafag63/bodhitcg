@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, FolderTree, LayoutDashboard, LogOut, Menu, Plus, Shirt } from "lucide-react";
+import { ExternalLink, FolderTree, Layers, LayoutDashboard, LogOut, Menu, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logout } from "@/actions/auth";
@@ -50,8 +50,8 @@ export function Sidebar({ siteName }: { siteName: string }) {
 
 const BOTTOM_ITEMS = [
   { href: "/admin", label: "Home", icon: LayoutDashboard },
-  { href: "/admin/jerseys", label: "Jerseys", icon: Shirt },
-  { href: "/admin/jerseys/new", label: "Add", icon: Plus },
+  { href: "/admin/products", label: "Products", icon: Layers },
+  { href: "/admin/products/new", label: "Add", icon: Plus },
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/more", label: "More", icon: Menu },
 ];

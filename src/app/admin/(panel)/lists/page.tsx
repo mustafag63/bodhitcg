@@ -10,9 +10,11 @@ export const instant = false;
 export const metadata: Metadata = { title: "Lists" };
 
 const TABS: Record<ListName, { label: string; add: string }> = {
-  size: { label: "Sizes", add: "Add size" },
-  season: { label: "Seasons", add: "Add season" },
-  type: { label: "Types", add: "Add type" },
+  rarity: { label: "Rarities", add: "Add rarity" },
+  language: { label: "Languages", add: "Add language" },
+  sealed_kind: { label: "Sealed kinds", add: "Add sealed kind" },
+  grader: { label: "Grading companies", add: "Add grading company" },
+  type: { label: "Product types", add: "Add product type" },
   condition: { label: "Conditions", add: "Add condition" },
   badge: { label: "Badges", add: "Add badge" },
 };
@@ -20,11 +22,11 @@ const TABS: Record<ListName, { label: string; add: string }> = {
 export default async function ListsPage({ searchParams }: PageProps<"/admin/lists">) {
   const db = await authorizedDb();
   const [{ list: wanted }, lists] = await Promise.all([searchParams, loadLists(db)]);
-  const list = LISTS.find((l) => l === wanted) ?? "size";
+  const list = LISTS.find((l) => l === wanted) ?? "rarity";
 
   return (
     <>
-      <PageHeader title="Lists" help="The choices in the jersey form and the filters on the site. Drag to change their order." />
+      <PageHeader title="Lists" help="The choices in the product form and the filters on the site. Drag to change their order." />
       <nav aria-label="Lists" className="-mx-4 mb-4 flex gap-1 overflow-x-auto px-4">
         {(Object.keys(TABS) as ListName[]).map((name) => (
           <Link

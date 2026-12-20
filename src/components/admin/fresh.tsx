@@ -3,8 +3,8 @@
 import { Fragment, useLayoutEffect, useState } from "react";
 
 /**
- * Next.js keeps visited pages alive in the background. Without this, "Add jersey" would
- * reopen with the previous jersey filled in, and an old edit form could save over newer data.
+ * Next.js keeps visited pages alive in the background. Without this, "Add product" would
+ * reopen with the previous product filled in, and an old edit form could save over newer data.
  * The content starts again after leaving the page, and whenever "version" changes.
  */
 export function Fresh({ version = "", children }: { version?: string; children: React.ReactNode }) {

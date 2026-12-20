@@ -10,7 +10,7 @@ import { Field, FormCard } from "./field";
 import { runAction } from "./run-action";
 import { SaveBar, useUnsavedWarning } from "./save-bar";
 
-const EXAMPLE = { jersey: "Ajax 1995/96 Thuis", url: "https://.../ajax-1995-96-home" };
+const EXAMPLE = { product: "Charizard ex 199/165 (151)", url: "https://.../charizard-ex-199-165-151" };
 
 export function ContactForm({ initial }: { initial: ContactInput }) {
   const [values, setValues] = useState(initial);
@@ -47,7 +47,7 @@ export function ContactForm({ initial }: { initial: ContactInput }) {
       </FormCard>
       <FormCard title="Prepared message">
         <p className="text-sm text-muted-foreground">
-          Customers send this when they tap a contact button. {"{jersey}"} becomes the name of the jersey and {"{url}"} the link to it.
+          Customers send this when they tap a contact button. {"{product}"} becomes the name of the product and {"{url}"} the link to it.
         </p>
         {(["Nl", "En"] as const).map((lang) => (
           <Field key={lang} id={`message${lang}`} label={lang === "Nl" ? "Message in Dutch" : "Message in English"} help={lang === "Nl" ? "Used on the Dutch site." : "Leave empty to use the Dutch message."}>

@@ -61,11 +61,7 @@ export function ListEditor({ list, options, addLabel }: { list: ListKey; options
           onClose={() => setEditing(null)}
           onSaved={(saved) =>
             setRows((current) =>
-              editing !== "new"
-                ? current.map((o) => (o.id === saved.id ? saved : o))
-                : list === "season"
-                  ? [saved, ...current]
-                  : [...current, saved],
+              editing === "new" ? [...current, saved] : current.map((o) => (o.id === saved.id ? saved : o)),
             )
           }
         />

@@ -20,7 +20,7 @@ export default async function NewCategoryPage({ searchParams }: PageProps<"/admi
       <CategoryForm
         id={null}
         mains={mains}
-        conditions={lists.condition}
+        ruleOptions={{ type: lists.type, language: lists.language }}
         hasChildren={false}
         initial={{
           nameNl: "", nameEn: "", parentId: mains.find((m) => m.id === parent)?.id ?? null, image: null,

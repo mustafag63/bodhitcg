@@ -23,14 +23,14 @@ export function CategoryForm({
   slug,
   initial,
   mains,
-  conditions,
+  ruleOptions,
   hasChildren,
 }: {
   id: string | null;
   slug?: string;
   initial: Values;
   mains: Category[];
-  conditions: Option[];
+  ruleOptions: { type: Option[]; language: Option[] };
   hasChildren: boolean;
 }) {
   const router = useRouter();
@@ -73,7 +73,7 @@ export function CategoryForm({
           <Field
             id="parentId"
             label="Under"
-            help={hasChildren ? "This category has subcategories, so it stays a main category." : "Put a club under its league or country."}
+            help={hasChildren ? "This category has subcategories, so it stays a main category." : "Put a set under its era or series."}
           >
             <NativeSelect
               id="parentId"
@@ -88,25 +88,31 @@ export function CategoryForm({
               ))}
             </NativeSelect>
           </Field>
-          <Field id="rule" label="Which jerseys" help="Automatic categories always stay up to date.">
+          <Field id="rule" label="Which products" help="Automatic categories always stay up to date.">
             <NativeSelect
               id="rule"
               value={values.rule ?? ""}
-              onChange={(e) => set("rule", (e.target.value || null) as Values["rule"])}
+              onChange={(e) =>
+                setValues((current) => ({ ...current, rule: (e.target.value || null) as Values["rule"], ruleOptionId: null }))
+              }
               aria-describedby="rule-help"
             >
               <NativeSelectOption value="">The ones I choose</NativeSelectOption>
-              <NativeSelectOption value="new_in">Automatic: new jerseys</NativeSelectOption>
-              <NativeSelectOption value="retro">Automatic: retro jerseys</NativeSelectOption>
-              <NativeSelectOption value="sale">Automatic: jerseys on sale</NativeSelectOption>
-              <NativeSelectOption value="condition">Automatic: one condition</NativeSelectOption>
+              <NativeSelectOption value="new_in">Automatic: new products</NativeSelectOption>
+              <NativeSelectOption value="sale">Automatic: products on sale</NativeSelectOption>
+              <NativeSelectOption value="type">Automatic: one product type</NativeSelectOption>
+              <NativeSelectOption value="language">Automatic: one language</NativeSelectOption>
             </NativeSelect>
           </Field>
-          {values.rule === "condition" && (
-            <Field id="ruleOptionId" label="Condition" help="Jerseys with this condition are included.">
+          {(values.rule === "type" || values.rule === "language") && (
+            <Field
+              id="ruleOptionId"
+              label={values.rule === "type" ? "Product type" : "Language"}
+              help="Every product with this choice is included."
+            >
               <NativeSelect id="ruleOptionId" required value={values.ruleOptionId ?? ""} onChange={(e) => set("ruleOptionId", e.target.value || null)}>
-                <NativeSelectOption value="">Choose a condition</NativeSelectOption>
-                {conditions.map((o) => (
+                <NativeSelectOption value="">Choose one</NativeSelectOption>
+                {ruleOptions[values.rule].map((o) => (
                   <NativeSelectOption key={o.id} value={o.id}>{o.en || o.nl}</NativeSelectOption>
                 ))}
               </NativeSelect>
@@ -116,7 +122,7 @@ export function CategoryForm({
       </FormCard>
 
       <FormCard title="Where it shows">
-        <SwitchField id="showInMenu" label="Show in menu" help="Lists it under Competitions once it has jerseys." checked={values.showInMenu} onChange={(on) => set("showInMenu", on)} />
+        <SwitchField id="showInMenu" label="Show in menu" help="Lists it under Sets once it has products." checked={values.showInMenu} onChange={(on) => set("showInMenu", on)} />
         <SwitchField id="showOnHome" label="Show on homepage" help="Adds a tile to the categories on the homepage." checked={values.showOnHome} onChange={(on) => set("showOnHome", on)} />
         <div>
           <h3 className="text-sm font-medium">Image</h3>
@@ -142,7 +148,7 @@ export function CategoryForm({
               <span className="max-sm:hidden">Delete</span>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <a href={`/nl/jerseys?category=${slug}`} target="_blank"><ExternalLink aria-hidden />Preview</a>
+              <a href={`/nl/cards?category=${slug}`} target="_blank"><ExternalLink aria-hidden />Preview</a>
             </Button>
           </>
         )}
@@ -152,7 +158,7 @@ export function CategoryForm({
         open={deleting}
         onOpenChange={setDeleting}
         title="Delete this category?"
-        description="The jerseys themselves stay. You can restore the category from the trash for 30 days."
+        description="The products themselves stay. You can restore the category from the trash for 30 days."
         action="Move to trash"
         onConfirm={async () => {
           if (id && (await runAction(trashCategory(id), "Moved to trash ✓"))) {

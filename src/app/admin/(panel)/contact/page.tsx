@@ -14,7 +14,7 @@ export default async function ContactPage() {
 
   return (
     <>
-      <PageHeader title="Contact" help="Fill in at least one, so customers can ask about a jersey." />
+      <PageHeader title="Contact" help="Fill in at least one, so customers can ask about a product." />
       <Fresh version={s.updated_at}>
         <ContactForm
           initial={{

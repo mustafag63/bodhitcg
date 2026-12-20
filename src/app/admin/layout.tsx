@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export const viewport: Viewport = { themeColor: "#0e0f12", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#14101f", viewportFit: "cover" };
 
 // Every admin page depends on the session, so there is nothing to prerender.
 export const instant = false;

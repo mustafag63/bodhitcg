@@ -68,15 +68,15 @@ function SubList({ parent, items }: { parent: Row; items: Row[] }) {
 }
 
 const RULES = {
-  new_in: "Fills itself with new jerseys",
-  retro: "Fills itself with retro jerseys",
-  sale: "Fills itself with jerseys on sale",
-  condition: "Fills itself by condition",
+  new_in: "Fills itself with new products",
+  sale: "Fills itself with products on sale",
+  type: "Fills itself by product type",
+  language: "Fills itself by language",
 };
 
 function CategoryRow({ category, handle }: { category: Row; handle: React.ReactNode }) {
   const facts = [
-    category.count === 1 ? "1 jersey" : `${category.count} jerseys`,
+    category.count === 1 ? "1 product" : `${category.count} products`,
     category.rule && RULES[category.rule],
     !category.rule && !category.showInMenu && "Hidden from menu",
     category.showOnHome && "On homepage",
