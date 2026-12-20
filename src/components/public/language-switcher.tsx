@@ -29,11 +29,13 @@ export function LanguageLinks({ href }: { href: string }) {
           hrefLang={locale}
           lang={locale}
           scroll={false}
-          aria-label={LANGUAGE_NAMES[locale]}
           aria-current={locale === current ? "true" : undefined}
           className="grid h-11 w-9 place-items-center text-sm font-semibold uppercase text-muted hover:text-snow aria-[current]:text-accent-on-ink sm:w-11"
         >
-          {locale}
+          <span>
+            {locale}
+            <span className="sr-only"> {LANGUAGE_NAMES[locale]}</span>
+          </span>
         </Link>
       ))}
     </nav>

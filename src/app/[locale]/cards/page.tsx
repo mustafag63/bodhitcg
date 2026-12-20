@@ -114,6 +114,7 @@ async function ProductList({ searchParams }: Pick<PageProps<"/[locale]/cards">, 
             <FilterPanel {...panel} />
           </aside>
           <section aria-label={heading}>
+            <h2 className="sr-only">{heading}</h2>
             <div className="mb-5 flex items-center justify-between gap-3">
               <p role="status" className="max-lg:sr-only">{t("count", { count: found.length })}</p>
               <MobileFilters {...panel} />

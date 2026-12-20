@@ -4,3 +4,6 @@ ignoredBuiltDependencies:
   - esbuild
   - sharp
   - unrs-resolver
+overrides:
+  # Older versions have a known vulnerability. Only used inside @vercel/schedules.
+  "@vercel/cli-config>zod": ^4.6.7
