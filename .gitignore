@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local browser checks
 .playwright-mcp/
+
+# supabase cli
+supabase/.temp/
