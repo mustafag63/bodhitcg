@@ -11,6 +11,7 @@ import { loadCategories, loadJerseys } from "@/lib/catalog-data";
 import { formatPrice } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 
+export const instant = false;
 export const metadata: Metadata = { title: "Jerseys" };
 
 const PER_PAGE = 50;

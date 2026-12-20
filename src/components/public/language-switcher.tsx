@@ -1,14 +1,17 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
 const LANGUAGE_NAMES = { nl: "Nederlands", en: "English" } as const;
 
+/** Keeps the visitor on the same page, with the same filters. */
 export function LanguageSwitcher() {
   const pathname = usePathname();
-  return <LanguageLinks href={pathname} />;
+  const query = useSearchParams().toString();
+  return <LanguageLinks href={query ? `${pathname}?${query}` : pathname} />;
 }
 
 /** Also rendered on its own as the fallback while the current path is not known yet. */
@@ -25,9 +28,10 @@ export function LanguageLinks({ href }: { href: string }) {
           locale={locale}
           hrefLang={locale}
           lang={locale}
+          scroll={false}
           aria-label={LANGUAGE_NAMES[locale]}
           aria-current={locale === current ? "true" : undefined}
-          className="grid size-11 place-items-center text-sm font-semibold uppercase text-paper/70 hover:text-paper aria-[current]:text-accent-on-ink"
+          className="grid h-11 w-9 place-items-center text-sm font-semibold uppercase text-paper/70 hover:text-paper aria-[current]:text-accent-on-ink sm:w-11"
         >
           {locale}
         </Link>

@@ -1,16 +1,92 @@
 {
   "Common": {
     "skipToContent": "Naar de inhoud",
-    "switchLanguage": "Taal kiezen"
+    "switchLanguage": "Taal kiezen",
+    "close": "Sluiten",
+    "newTab": "opent in een nieuw tabblad"
+  },
+  "Header": {
+    "mainMenu": "Hoofdmenu",
+    "openMenu": "Menu openen",
+    "search": "Zoeken",
+    "searchLabel": "Zoek een shirt",
+    "searchPlaceholder": "Club, seizoen of speler",
+    "viewAll": "Alles van {name}"
+  },
+  "Footer": {
+    "contact": "Contact"
   },
   "Home": {
     "metaDescription": "Nieuwe en tweedehands voetbalshirts. Bekijk wat er op voorraad is.",
     "title": "Voetbalshirts, nieuw en tweedehands",
-    "intro": "De collectie komt hier binnenkort online."
+    "viewAll": "Bekijk alle shirts",
+    "newIn": "Nieuw binnen"
+  },
+  "Jersey": {
+    "newIn": "Nieuw binnen",
+    "retro": "Retro",
+    "sold": "Verkocht",
+    "reserved": "Gereserveerd",
+    "available": "Beschikbaar",
+    "priceOnRequest": "Prijs op aanvraag",
+    "price": "Prijs",
+    "salePrice": "Nu",
+    "oldPrice": "Was",
+    "size": "Maat",
+    "sizeValue": "Maat {size}",
+    "season": "Seizoen",
+    "type": "Type",
+    "condition": "Staat",
+    "club": "Club",
+    "printing": "Bedrukking",
+    "conditionNotes": "Over de staat",
+    "description": "Omschrijving",
+    "details": "Details",
+    "noPhoto": "Nog geen foto",
+    "photo": "{name}, foto {number} van {total}",
+    "zoom": "Foto {number} vergroten",
+    "goToPhoto": "Ga naar foto {number}",
+    "previous": "Vorige foto",
+    "next": "Volgende foto",
+    "backToAll": "Alle shirts",
+    "askWhatsApp": "Vraag via WhatsApp",
+    "askInstagram": "Stuur een DM op Instagram",
+    "copied": "Bericht gekopieerd. Plak het in het gesprek.",
+    "copyFailed": "Kopieer dit bericht en plak het in het gesprek:",
+    "openInstagram": "Open Instagram",
+    "soldNote": "Dit shirt is verkocht. Op zoek naar iets vergelijkbaars? Stuur gerust een bericht.",
+    "reservedNote": "Dit shirt is gereserveerd. Stuur een bericht, dan hoor je het als het weer vrijkomt."
+  },
+  "Jerseys": {
+    "title": "Alle shirts",
+    "searchTitle": "Resultaten voor “{query}”",
+    "count": "{count, plural, =0 {Geen shirts} one {# shirt} other {# shirts}}",
+    "filters": "Filters",
+    "filtersActive": "Filters ({count})",
+    "clear": "Wis alle filters",
+    "remove": "Verwijder filter {name}",
+    "show": "{count, plural, =0 {Geen shirts gevonden} one {Toon # shirt} other {Toon # shirts}}",
+    "sort": "Sorteren",
+    "sortNewest": "Nieuwste eerst",
+    "sortPriceAsc": "Prijs oplopend",
+    "sortPriceDesc": "Prijs aflopend",
+    "category": "Land of competitie",
+    "anyCategory": "Alles",
+    "availability": "Beschikbaarheid",
+    "priceRange": "Prijs in euro",
+    "min": "Vanaf",
+    "max": "Tot",
+    "retroOnly": "Alleen retro",
+    "more": "Meer shirts laden",
+    "emptyTitle": "Geen shirts gevonden",
+    "emptyBody": "Probeer een andere zoekterm of wis een paar filters.",
+    "emptyStock": "Er staan nu geen shirts online. Kom snel nog eens kijken.",
+    "loading": "Shirts laden"
   },
   "NotFound": {
     "title": "Buitenspel",
     "body": "Deze pagina bestaat niet, of het shirt is niet meer beschikbaar.",
-    "home": "Naar de homepage"
+    "home": "Naar de homepage",
+    "jerseys": "Bekijk alle shirts"
   }
 }

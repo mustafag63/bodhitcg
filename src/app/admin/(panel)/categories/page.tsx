@@ -9,6 +9,7 @@ import { authorizedDb } from "@/lib/auth/session";
 import { matchesCategory } from "@/lib/catalog";
 import { loadCategories, loadJerseys } from "@/lib/catalog-data";
 
+export const instant = false;
 export const metadata: Metadata = { title: "Categories" };
 
 export default async function CategoriesPage() {

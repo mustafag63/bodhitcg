@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { authorizedDb } from "@/lib/auth/session";
 import { type ListName, LISTS, loadLists } from "@/lib/catalog-data";
 
+export const instant = false;
 export const metadata: Metadata = { title: "Lists" };
 
 const TABS: Record<ListName, { label: string; add: string }> = {

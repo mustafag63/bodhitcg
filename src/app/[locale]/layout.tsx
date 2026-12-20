@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader } from "@/components/public/site-header";
 import { routing } from "@/i18n/routing";
-import { DEFAULT_SITE_NAME } from "@/lib/site-defaults";
-import { DEFAULT_THEME, INK, themeToCssVars } from "@/lib/theme";
+import { localized } from "@/lib/format";
+import { getSite } from "@/lib/site-data";
+import { siteUrl } from "@/lib/site-url";
+import { INK, themeToCssVars } from "@/lib/theme";
 import { fontVariables } from "../fonts";
 import "../globals.css";
 
@@ -13,10 +16,18 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("Home");
+  const [locale, t, { settings, pages }] = await Promise.all([getLocale(), getTranslations("Home"), getSite()]);
+  const home = pages.find((p) => p.systemKey === "home");
+  const name = settings.site_name;
   return {
-    title: { default: DEFAULT_SITE_NAME, template: `%s | ${DEFAULT_SITE_NAME}` },
-    description: t("metaDescription"),
+    metadataBase: new URL(siteUrl()),
+    title: {
+      default: (home && localized(locale, home.meta_title_nl, home.meta_title_en)) || name,
+      template: `%s | ${name}`,
+    },
+    description:
+      (home && localized(locale, home.meta_description_nl, home.meta_description_en)) || t("metaDescription"),
+    openGraph: { siteName: name, type: "website" },
   };
 }
 
@@ -24,10 +35,10 @@ export const viewport: Viewport = { themeColor: INK };
 
 export default async function PublicLayout({ children }: LayoutProps<"/[locale]">) {
   const locale = await getLocale();
-  const t = await getTranslations("Common");
+  const [t, { theme }] = await Promise.all([getTranslations("Common"), getSite()]);
 
   return (
-    <html lang={locale} className={fontVariables} style={themeToCssVars(DEFAULT_THEME)}>
+    <html lang={locale} className={fontVariables} style={themeToCssVars(theme)}>
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
           <a
@@ -40,6 +51,7 @@ export default async function PublicLayout({ children }: LayoutProps<"/[locale]"
           <main id="content" className="flex flex-1 flex-col">
             {children}
           </main>
+          <SiteFooter />
         </NextIntlClientProvider>
       </body>
     </html>

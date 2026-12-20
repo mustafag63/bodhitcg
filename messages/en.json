@@ -1,16 +1,92 @@
 {
   "Common": {
     "skipToContent": "Skip to content",
-    "switchLanguage": "Choose language"
+    "switchLanguage": "Choose language",
+    "close": "Close",
+    "newTab": "opens in a new tab"
+  },
+  "Header": {
+    "mainMenu": "Main menu",
+    "openMenu": "Open menu",
+    "search": "Search",
+    "searchLabel": "Search for a jersey",
+    "searchPlaceholder": "Club, season or player",
+    "viewAll": "Everything from {name}"
+  },
+  "Footer": {
+    "contact": "Contact"
   },
   "Home": {
     "metaDescription": "New and second-hand football jerseys. See what is in stock.",
     "title": "Football jerseys, new and second-hand",
-    "intro": "The collection will be online here soon."
+    "viewAll": "View all jerseys",
+    "newIn": "New in"
+  },
+  "Jersey": {
+    "newIn": "New in",
+    "retro": "Retro",
+    "sold": "Sold",
+    "reserved": "Reserved",
+    "available": "Available",
+    "priceOnRequest": "Price on request",
+    "price": "Price",
+    "salePrice": "Now",
+    "oldPrice": "Was",
+    "size": "Size",
+    "sizeValue": "Size {size}",
+    "season": "Season",
+    "type": "Type",
+    "condition": "Condition",
+    "club": "Club",
+    "printing": "Printing",
+    "conditionNotes": "About the condition",
+    "description": "Description",
+    "details": "Details",
+    "noPhoto": "No photo yet",
+    "photo": "{name}, photo {number} of {total}",
+    "zoom": "Enlarge photo {number}",
+    "goToPhoto": "Go to photo {number}",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "backToAll": "All jerseys",
+    "askWhatsApp": "Ask on WhatsApp",
+    "askInstagram": "Send a DM on Instagram",
+    "copied": "Message copied. Paste it in the chat.",
+    "copyFailed": "Copy this message and paste it in the chat:",
+    "openInstagram": "Open Instagram",
+    "soldNote": "This jersey is sold. Looking for something similar? Feel free to send a message.",
+    "reservedNote": "This jersey is reserved. Send a message to hear it first if it becomes available again."
+  },
+  "Jerseys": {
+    "title": "All jerseys",
+    "searchTitle": "Results for “{query}”",
+    "count": "{count, plural, =0 {No jerseys} one {# jersey} other {# jerseys}}",
+    "filters": "Filters",
+    "filtersActive": "Filters ({count})",
+    "clear": "Clear all filters",
+    "remove": "Remove filter {name}",
+    "show": "{count, plural, =0 {No jerseys found} one {Show # jersey} other {Show # jerseys}}",
+    "sort": "Sort",
+    "sortNewest": "Newest first",
+    "sortPriceAsc": "Price, low to high",
+    "sortPriceDesc": "Price, high to low",
+    "category": "Country or league",
+    "anyCategory": "Everything",
+    "availability": "Availability",
+    "priceRange": "Price in euros",
+    "min": "From",
+    "max": "Up to",
+    "retroOnly": "Retro only",
+    "more": "Load more jerseys",
+    "emptyTitle": "No jerseys found",
+    "emptyBody": "Try another search or clear a few filters.",
+    "emptyStock": "There are no jerseys online right now. Check back soon.",
+    "loading": "Loading jerseys"
   },
   "NotFound": {
     "title": "Offside",
     "body": "This page does not exist, or the jersey is no longer available.",
-    "home": "Go to the homepage"
+    "home": "Go to the homepage",
+    "jerseys": "View all jerseys"
   }
 }

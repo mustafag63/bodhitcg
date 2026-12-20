@@ -74,4 +74,34 @@ export const optionInput = z.object({
 });
 export type OptionInput = z.infer<typeof optionInput>;
 
+/** "06 12 34 56 78", "+31 6 12345678" and "0031612345678" all become "31612345678". */
+export function normalizePhone(value: string): string {
+  const compact = value.replace(/[\s().-]/g, "");
+  return compact.replace(/^\+/, "").replace(/^00/, "").replace(/^0(?=[1-9])/, "31");
+}
+
+/** Accepts a name, an @name or a full profile link. */
+export function normalizeInstagram(value: string): string {
+  return value
+    .trim()
+    .replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "")
+    .replace(/^@/, "")
+    .replace(/[/?].*$/, "");
+}
+
+export const contactInput = z.object({
+  whatsapp: z
+    .string()
+    .transform(normalizePhone)
+    .pipe(z.string().regex(/^([1-9][0-9]{7,14})?$/, "Enter a full phone number, such as 06 12345678.")),
+  instagram: z
+    .string()
+    .transform(normalizeInstagram)
+    .pipe(z.string().regex(/^[A-Za-z0-9._]{0,30}$/, "Enter your Instagram name, such as bodhitcg.")),
+  email: z.union([z.literal(""), z.email("Enter a valid email address.")]),
+  messageNl: text(500).min(1, "Enter a message in Dutch."),
+  messageEn: text(500),
+});
+export type ContactInput = z.input<typeof contactInput>;
+
 export const firstIssue = (error: z.ZodError) => error.issues[0]?.message ?? "Check the form.";

@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { RestoreButton } from "@/components/admin/restore-button";
 import { authorizedDb } from "@/lib/auth/session";
 
+export const instant = false;
 export const metadata: Metadata = { title: "Trash" };
 
 const DAY = 86_400_000;

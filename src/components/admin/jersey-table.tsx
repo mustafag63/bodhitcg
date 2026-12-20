@@ -89,7 +89,7 @@ export function JerseyTable({ rows }: { rows: Row[] }) {
                   }
                 />
               </label>
-              <Link href={`/admin/jerseys/${row.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+              <Link href={`/admin/jerseys/${row.id}`} className="flex min-w-0 flex-1 items-center gap-3 max-sm:basis-[calc(100%-3rem)]">
                 <span className="relative h-15 w-12 shrink-0 overflow-hidden rounded-md bg-muted">
                   {row.image && <Image src={row.image} alt="" fill sizes="48px" className="object-cover" />}
                 </span>
@@ -104,13 +104,13 @@ export function JerseyTable({ rows }: { rows: Row[] }) {
                 onClick={() => changeStatus([row.id], nextStatus(row.status))}
                 aria-label={`${row.name}: ${STATUS[row.status].label}. Change to ${STATUS[nextStatus(row.status)].label}`}
                 title={`Change to ${STATUS[nextStatus(row.status)].label}`}
-                className={`min-h-10 w-22 shrink-0 rounded-full max-sm:order-last max-sm:ml-24 border text-sm font-semibold ${STATUS[row.status].style}`}
+                className={`min-h-10 w-22 shrink-0 rounded-full max-sm:ml-24 border text-sm font-semibold ${STATUS[row.status].style}`}
               >
                 {STATUS[row.status].label}
               </button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="-mr-2" aria-label={`More actions for ${row.name}`}>
+                  <Button variant="ghost" size="icon" className="-mr-2 max-sm:ml-auto" aria-label={`More actions for ${row.name}`}>
                     <MoreVertical aria-hidden />
                   </Button>
                 </DropdownMenuTrigger>

@@ -6,6 +6,7 @@ import { NAV_ITEMS } from "@/components/admin/nav-items";
 import { PageHeader } from "@/components/admin/page-header";
 import { requireAdmin } from "@/lib/auth/session";
 
+export const instant = false;
 export const metadata: Metadata = { title: "More" };
 
 export default async function MorePage() {

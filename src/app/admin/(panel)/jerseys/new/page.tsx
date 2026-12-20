@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/admin/page-header";
 import { authorizedDb } from "@/lib/auth/session";
 import { loadCategories, loadLists } from "@/lib/catalog-data";
 
+export const instant = false;
 export const metadata: Metadata = { title: "Add jersey" };
 
 export default async function NewJerseyPage() {

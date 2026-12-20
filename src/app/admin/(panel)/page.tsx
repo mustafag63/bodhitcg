@@ -12,9 +12,10 @@ const STATUSES = [
   { key: "sold", label: "Sold" },
 ] as const;
 
+export const instant = false;
 export default async function DashboardPage() {
   const db = await authorizedDb();
-  const [counts, recent] = await Promise.all([
+  const [counts, recent, settings] = await Promise.all([
     Promise.all(
       STATUSES.map(async ({ key }) => {
         const { count, error } = await db
@@ -34,8 +35,11 @@ export default async function DashboardPage() {
       .is("deleted_at", null)
       .order("created_at", { ascending: false })
       .limit(6),
+    db.from("site_settings").select("whatsapp_number, instagram_handle").single(),
   ]);
   if (recent.error) throw recent.error;
+  if (settings.error) throw settings.error;
+  const unreachable = !settings.data.whatsapp_number && !settings.data.instagram_handle;
 
   return (
     <>
@@ -47,6 +51,13 @@ export default async function DashboardPage() {
           </Link>
         </Button>
       </PageHeader>
+
+      {unreachable && (
+        <Link href="/admin/contact" className="mb-4 block rounded-xl bg-brand p-4 text-ink">
+          <span className="block font-bold">Customers cannot contact you yet</span>
+          <span className="text-sm underline">Add your WhatsApp number or Instagram name</span>
+        </Link>
+      )}
 
       <ul className="grid grid-cols-3 gap-3">
         {STATUSES.map(({ key, label }, i) => (

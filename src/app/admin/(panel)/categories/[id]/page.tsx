@@ -7,6 +7,7 @@ import { authorizedDb } from "@/lib/auth/session";
 import { loadCategories, loadLists } from "@/lib/catalog-data";
 import { imageUrl } from "@/lib/images";
 
+export const instant = false;
 export const metadata: Metadata = { title: "Edit category" };
 
 export default async function EditCategoryPage({ params }: PageProps<"/admin/categories/[id]">) {

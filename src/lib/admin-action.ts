@@ -1,11 +1,9 @@
 import "server-only";
 import { revalidatePath, updateTag } from "next/cache";
 import { isAdmin } from "@/lib/auth/session";
+import { SITE_TAG } from "@/lib/site-data";
 import { adminDb } from "@/lib/supabase/admin";
 import type { ActionResult } from "./action-result";
-
-/** Every cached read on the public site carries this tag. */
-export const SITE_TAG = "site";
 
 /** An error whose message is meant for the owner. */
 export class UserError extends Error {}

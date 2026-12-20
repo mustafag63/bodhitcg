@@ -9,6 +9,7 @@ import type { Status } from "@/lib/catalog";
 import { loadCategories, loadLists } from "@/lib/catalog-data";
 import { imageUrl } from "@/lib/images";
 
+export const instant = false;
 export const metadata: Metadata = { title: "Edit jersey" };
 
 const priceText = (price: number | null) => (price === null ? "" : String(price).replace(".", ","));
