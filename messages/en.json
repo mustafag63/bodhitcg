@@ -1,0 +1,16 @@
+{
+  "Common": {
+    "skipToContent": "Skip to content",
+    "switchLanguage": "Choose language"
+  },
+  "Home": {
+    "metaDescription": "New and second-hand football jerseys. See what is in stock.",
+    "title": "Football jerseys, new and second-hand",
+    "intro": "The collection will be online here soon."
+  },
+  "NotFound": {
+    "title": "Offside",
+    "body": "This page does not exist, or the jersey is no longer available.",
+    "home": "Go to the homepage"
+  }
+}

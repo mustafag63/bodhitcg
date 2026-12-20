@@ -1,0 +1,16 @@
+{
+  "Common": {
+    "skipToContent": "Naar de inhoud",
+    "switchLanguage": "Taal kiezen"
+  },
+  "Home": {
+    "metaDescription": "Nieuwe en tweedehands voetbalshirts. Bekijk wat er op voorraad is.",
+    "title": "Voetbalshirts, nieuw en tweedehands",
+    "intro": "De collectie komt hier binnenkort online."
+  },
+  "NotFound": {
+    "title": "Buitenspel",
+    "body": "Deze pagina bestaat niet, of het shirt is niet meer beschikbaar.",
+    "home": "Naar de homepage"
+  }
+}
