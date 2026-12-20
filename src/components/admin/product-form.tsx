@@ -3,6 +3,7 @@
 import { ExternalLink, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { saveCategory } from "@/actions/catalog";
 import { saveProduct } from "@/actions/products";
 import { Button } from "@/components/ui/button";
@@ -13,8 +14,10 @@ import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@/compon
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { type Category, FORM_FIELDS, type Option, type Variant, VARIANTS } from "@/lib/catalog";
+import { type LookupCard, lookupLanguage, matchOwnLists } from "@/lib/card-lookup";
 import { parsePrice } from "@/lib/format";
 import { Field, FormCard, SwitchField } from "./field";
+import { FindCard } from "./find-card";
 import { ImageUploader } from "./image-uploader";
 import { type ListKey, OptionDialog } from "./option-dialog";
 import type { ProductFormValues } from "./product-values";
@@ -52,6 +55,7 @@ export function ProductForm({
   const [lists, setLists] = useState(initialLists);
   const [categories, setCategories] = useState(initialCategories);
   const [adding, setAdding] = useState<ListKey | "set" | null>(null);
+  const [foundSet, setFoundSet] = useState<{ name: string; era: string; eraId?: string }>();
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -99,6 +103,27 @@ export function ProductForm({
   };
   const errorFor = (key: keyof typeof errors) => (showErrors ? errors[key] : null);
 
+  function fillIn(card: LookupCard) {
+    const own = matchOwnLists(card, categories, lists.rarity);
+    setValues((current) => ({
+      ...current,
+      name: card.name,
+      cardNumber: card.number,
+      setId: own.set?.id ?? "",
+      rarityId: own.rarity?.id ?? "",
+      variants: card.variants,
+    }));
+    if (!own.set) {
+      setFoundSet({ name: card.set, era: card.era, eraId: own.era?.id });
+      setAdding("set");
+    }
+    const check = [
+      !own.rarity && (card.rarity ? `the rarity (listed as ${card.rarity})` : "the rarity"),
+      !card.variants.length && "the version",
+    ].filter(Boolean);
+    toast.success(check.length ? `Filled in. Check ${check.join(" and ")} yourself.` : "Filled in ✓", { duration: 8000 });
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     const firstError = (Object.keys(errors) as (keyof typeof errors)[]).find((key) => errors[key]);
@@ -139,7 +164,10 @@ export function ProductForm({
   const addButton = (what: ListKey | "set") => (
     <button
       type="button"
-      onClick={() => setAdding(what)}
+      onClick={() => {
+        setFoundSet(undefined);
+        setAdding(what);
+      }}
       className="-my-2 inline-flex min-h-10 items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
     >
       <Plus className="size-4" aria-hidden />
@@ -198,6 +226,12 @@ export function ProductForm({
             </div>
             {errorFor("typeId") && <p role="alert" className="mt-1.5 text-sm font-medium text-destructive">{errors.typeId}</p>}
           </fieldset>
+          {fields.card && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg bg-muted p-3">
+              <FindCard initialLanguage={lookupLanguage(lists.language.find((l) => l.id === values.languageId)?.slug)} onFound={fillIn} />
+              <p className="text-sm text-muted-foreground">Look the card up instead of typing it all.</p>
+            </div>
+          )}
           <div className="grid gap-5 sm:grid-cols-2">
             {textField("name", "Name", fields.card ? "As printed on the card, such as Charizard ex." : "For example Evolving Skies booster box.", { maxLength: 120 })}
             {fields.card && textField("cardNumber", "Card number", "As printed on the card, such as 199/165.", { maxLength: 20, autoCapitalize: "characters", autoCorrect: "off" })}
@@ -354,9 +388,10 @@ export function ProductForm({
       {adding === "set" && (
         <SetDialog
           mains={mains}
+          found={foundSet}
           onClose={() => setAdding(null)}
-          onSaved={(item) => {
-            setCategories((current) => [...current, item]);
+          onSaved={(item, era) => {
+            setCategories((current) => [...current, ...(era ? [era] : []), item]);
             set("setId", item.id);
           }}
         />
@@ -413,35 +448,44 @@ function CheckboxGroup({
   );
 }
 
+/** Choice in the list that makes the era together with the set. */
+const NEW_ERA = "new";
+
 function SetDialog({
   mains,
+  found,
   onClose,
   onSaved,
 }: {
   mains: Category[];
+  /** A set that came out of Find card and is not in the list yet. */
+  found?: { name: string; era: string; eraId?: string };
   onClose: () => void;
-  onSaved: (set: Category) => void;
+  onSaved: (set: Category, newEra?: Category) => void;
 }) {
-  const [nl, setNl] = useState("");
+  const [nl, setNl] = useState(found?.name ?? "");
   const [en, setEn] = useState("");
-  const [parentId, setParentId] = useState("");
+  const [parentId, setParentId] = useState(found ? (found.eraId ?? NEW_ERA) : "");
+  const [newEra, setNewEra] = useState<Category | null>(null);
   const [saving, setSaving] = useState(false);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     event.stopPropagation();
     setSaving(true);
-    const set = {
-      nameNl: nl, nameEn: en, parentId: parentId || null, imagePath: null, rule: null, ruleOptionId: null,
-      showInMenu: true, showOnHome: false,
+    const add = async (nameNl: string, nameEn: string, parent: string | null): Promise<Category | null> => {
+      const rest = { parentId: parent, imagePath: null, rule: null, ruleOptionId: null, showInMenu: true, showOnHome: false };
+      const result = await runAction(saveCategory(null, { nameNl, nameEn, ...rest }));
+      return result && { ...rest, id: result.id, slug: "", nl: nameNl.trim(), en: nameEn.trim(), position: 999 };
     };
-    const result = await runAction(saveCategory(null, set));
+    const wantsNewEra = parentId === NEW_ERA;
+    // Remembered, so trying again after a failure does not add the era twice.
+    const era = wantsNewEra ? (newEra ?? (await add(found!.era, "", null))) : null;
+    setNewEra(era);
+    const set = wantsNewEra && !era ? null : await add(nl, en, era?.id ?? (parentId || null));
     setSaving(false);
-    if (!result) return;
-    onSaved({
-      id: result.id, slug: "", nl: nl.trim(), en: en.trim(), parentId: set.parentId, rule: null,
-      ruleOptionId: null, imagePath: null, showInMenu: true, showOnHome: false, position: 999,
-    });
+    if (!set) return;
+    onSaved(set, era ?? undefined);
     onClose();
   }
 
@@ -450,7 +494,7 @@ function SetDialog({
       <DialogContent>
         <form onSubmit={submit} className="grid gap-4">
           <DialogHeader>
-            <DialogTitle>Add set</DialogTitle>
+            <DialogTitle>{found ? "This set is new. Add it?" : "Add set"}</DialogTitle>
             <DialogDescription>It also appears in the menu once it has a product.</DialogDescription>
           </DialogHeader>
           <Field id="set-nl" label="Name" help="For example “Evolving Skies”.">
@@ -462,6 +506,7 @@ function SetDialog({
           <Field id="set-parent" label="Era or series" help="Missing one? Add it under Categories first.">
             <NativeSelect id="set-parent" value={parentId} onChange={(e) => setParentId(e.target.value)}>
               <NativeSelectOption value="">None</NativeSelectOption>
+              {found && !found.eraId && <NativeSelectOption value={NEW_ERA}>{found.era} (new)</NativeSelectOption>}
               {mains.map((main) => (
                 <NativeSelectOption key={main.id} value={main.id}>{display(main)}</NativeSelectOption>
               ))}
