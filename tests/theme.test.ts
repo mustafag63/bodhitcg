@@ -32,9 +32,9 @@ describe("readableTextOn", () => {
 
 describe("themeToCssVars", () => {
   it("uses the chosen accent and font", () => {
-    const vars = themeToCssVars({ accent: "#1F3DFF", displayFont: "oswald" });
+    const vars = themeToCssVars({ accent: "#1F3DFF", displayFont: "bricolage" });
     expect(vars["--accent"]).toBe("#1f3dff");
-    expect(vars["--display-font"]).toContain("--font-oswald");
+    expect(vars["--display-font"]).toContain("--font-bricolage");
   });
 
   it("falls back to the default for anything that is not a hex color", () => {

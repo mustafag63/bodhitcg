@@ -1,6 +1,6 @@
 "use client";
 
-import { createUploads, type UploadType } from "@/actions/jerseys";
+import { createUploads, type UploadType } from "@/actions/products";
 
 export type UploadedImage = {
   path: string;

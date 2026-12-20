@@ -44,7 +44,7 @@ it("compares passwords", () => {
 });
 
 it("only returns to addresses inside the admin", () => {
-  expect(safeNextPath("/admin/jerseys?q=ajax")).toBe("/admin/jerseys?q=ajax");
+  expect(safeNextPath("/admin/products?q=ajax")).toBe("/admin/products?q=ajax");
   for (const bad of ["https://evil.com", "//evil.com", "/admin.evil.com", "/admin/../nl", "/admin/login", "/nl", null]) {
     expect(safeNextPath(bad), String(bad)).toBe("/admin");
   }

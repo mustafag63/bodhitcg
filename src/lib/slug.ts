@@ -1,4 +1,4 @@
-/** "Beşiktaş 1998/99 Uit" becomes "besiktas-1998-99-uit". */
+/** "Flabébé 12/131" becomes "flabebe-12-131". */
 export function slugify(text: string): string {
   return text
     .toLowerCase()
@@ -24,6 +24,7 @@ export function uniqueSlug(base: string, taken: Iterable<string>): string {
   return `${root}-${n}`;
 }
 
-export function jerseySlug(parts: { club: string; season?: string | null; type?: string | null }) {
-  return slugify([parts.club, parts.season, parts.type].filter(Boolean).join(" "));
+/** "charizard-ex-199-165-151-psa-10" */
+export function productSlug(parts: { name: string; number?: string | null; set?: string | null; grade?: string | null }) {
+  return slugify([parts.name, parts.number, parts.set, parts.grade].filter(Boolean).join(" ")).slice(0, 90).replace(/-$/, "");
 }

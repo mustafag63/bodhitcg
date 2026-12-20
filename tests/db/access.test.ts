@@ -11,7 +11,7 @@ const server = createClient<Database>(url, process.env.SUPABASE_SECRET_KEY!, opt
 
 const PERMISSION_DENIED = "42501";
 const readable = [
-  "list_options", "categories", "jerseys", "jersey_categories", "jersey_badges", "jersey_images",
+  "list_options", "categories", "products", "product_categories", "product_badges", "product_images",
   "pages", "hero_slides", "home_sections", "menu_items", "footer_columns", "footer_links", "site_settings",
 ] as const;
 const everyTable = [...readable, "login_attempts"] as const;
@@ -29,8 +29,8 @@ describe("visitors", () => {
 
   // The filters match no rows, so nothing changes even if a rule were missing.
   it.each(everyTable)("cannot write to %s", async (table) => {
-    const anyTable = visitor.from(table as "jersey_images");
-    const key = table.startsWith("jersey_") && table !== "jersey_images" ? "jersey_id" : "id";
+    const anyTable = visitor.from(table as "product_images");
+    const key = table.startsWith("product_") && table !== "product_images" ? "product_id" : "id";
     const none =
       table === "site_settings" ? "false" : table === "login_attempts" ? "-1" : crypto.randomUUID();
     // login_attempts.id can never be set, which would hide the permission error.
@@ -44,10 +44,10 @@ describe("visitors", () => {
   });
 
   it("cannot upload, list or delete files", async () => {
-    const bucket = visitor.storage.from("jerseys");
+    const bucket = visitor.storage.from("products");
     const path = `access-test/${crypto.randomUUID()}.png`;
     const upload = await bucket.upload(path, new Blob(["x"], { type: "image/png" }));
-    if (!upload.error) await server.storage.from("jerseys").remove([path]);
+    if (!upload.error) await server.storage.from("products").remove([path]);
     expect(upload.error).not.toBeNull();
     expect((await bucket.list("sample")).data ?? []).toEqual([]);
     expect((await bucket.remove(["access-test/none.png"])).data ?? []).toEqual([]);
@@ -56,45 +56,52 @@ describe("visitors", () => {
 
 describe("the trash", () => {
   const tag = `access-test-${crypto.randomUUID()}`;
-  let jerseyId = "";
+  let productId = "";
 
   beforeAll(async () => {
-    const club = await server
+    const set = await server
       .from("categories")
       .insert({ slug: tag, name_nl: tag, deleted_at: new Date().toISOString() })
       .select("id")
       .single();
-    const jersey = await server
-      .from("jerseys")
-      .insert({ slug: tag, club_id: club.data!.id, deleted_at: new Date().toISOString() })
+    const type = await server.from("list_options").select("id").eq("list", "type").limit(1).single();
+    const product = await server
+      .from("products")
+      .insert({ slug: tag, name: tag, type_id: type.data!.id, set_id: set.data!.id, deleted_at: new Date().toISOString() })
       .select("id")
       .single();
-    jerseyId = jersey.data!.id;
+    productId = product.data!.id;
     const image = await server
-      .from("jersey_images")
-      .insert({ jersey_id: jerseyId, storage_path: "none", width: 1, height: 1 });
+      .from("product_images")
+      .insert({ product_id: productId, storage_path: "none", width: 1, height: 1 });
     expect(image.error).toBeNull();
   });
 
   afterAll(async () => {
-    await server.from("jerseys").delete().eq("slug", tag);
+    await server.from("products").delete().eq("slug", tag);
     await server.from("categories").delete().eq("slug", tag);
   });
 
   it("is hidden from visitors, including its images", async () => {
-    expect((await visitor.from("jerseys").select("id").eq("slug", tag)).data).toEqual([]);
+    expect((await visitor.from("products").select("id").eq("slug", tag)).data).toEqual([]);
     expect((await visitor.from("categories").select("id").eq("slug", tag)).data).toEqual([]);
-    expect((await visitor.from("jersey_images").select("id").eq("jersey_id", jerseyId)).data).toEqual([]);
-    expect((await server.from("jersey_images").select("id").eq("jersey_id", jerseyId)).data).toHaveLength(1);
+    expect((await visitor.from("product_images").select("id").eq("product_id", productId)).data).toEqual([]);
+    expect((await server.from("product_images").select("id").eq("product_id", productId)).data).toHaveLength(1);
   });
 });
 
 describe("data rules", () => {
-  it("refuses a sale price that is not lower than the price", async () => {
-    const { data } = await server.from("categories").select("id").limit(1).single();
+  const add = async (values: Partial<Database["public"]["Tables"]["products"]["Insert"]>) => {
+    const { data } = await server.from("list_options").select("id").eq("list", "type").limit(1).single();
     const { error } = await server
-      .from("jerseys")
-      .insert({ slug: `access-test-${crypto.randomUUID()}`, club_id: data!.id, price_eur: 50, sale_price_eur: 50 });
-    expect(error?.message).toContain("sale_price_below_price");
+      .from("products")
+      .insert({ slug: `access-test-${crypto.randomUUID()}`, name: "test", type_id: data!.id, ...values });
+    return error?.message;
+  };
+  it("refuses a sale price that is not lower than the price", async () => {
+    expect(await add({ price_eur: 50, sale_price_eur: 50 })).toContain("sale_price_below_price");
+  });
+  it("refuses to reserve more than there is", async () => {
+    expect(await add({ quantity: 1, reserved_quantity: 2 })).toContain("reserved_within_stock");
   });
 });

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { jerseySlug, slugify, uniqueSlug } from "@/lib/slug";
+import { productSlug, slugify, uniqueSlug } from "@/lib/slug";
 
 describe("slugify", () => {
   it.each([
-    ["Ajax 1995/96 Home", "ajax-1995-96-home"],
+    ["Flabébé 12/131", "flabebe-12-131"],
     ["Beşiktaş", "besiktas"],
     ["İstanbul Başakşehir", "istanbul-basaksehir"],
     ["Malmö FF", "malmo-ff"],
@@ -21,7 +21,9 @@ describe("uniqueSlug", () => {
   });
 });
 
-it("builds a jersey slug without the missing parts", () => {
-  expect(jerseySlug({ club: "PSV", season: "2023/24", type: "Home" })).toBe("psv-2023-24-home");
-  expect(jerseySlug({ club: "PSV", season: null, type: "Home" })).toBe("psv-home");
+it("builds a product slug without the missing parts", () => {
+  expect(productSlug({ name: "Charizard ex", number: "199/165", set: "151", grade: "PSA 9.5" })).toBe("charizard-ex-199-165-151-psa-9-5");
+  expect(productSlug({ name: "Booster box", number: null, set: null })).toBe("booster-box");
+  expect(productSlug({ name: "リザードン", number: "004" })).toBe("004");
+  expect(productSlug({ name: "x".repeat(200) })).toHaveLength(90);
 });

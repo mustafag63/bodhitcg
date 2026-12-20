@@ -3,7 +3,7 @@ import { z } from "zod";
 /** The one shape for every link in menus, slides, sections and the footer. */
 export const linkSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("none") }),
-  z.object({ type: z.literal("competitions") }),
+  z.object({ type: z.literal("sets") }),
   z.object({ type: z.literal("category"), id: z.uuid() }),
   z.object({ type: z.literal("page"), id: z.uuid() }),
   z.object({ type: z.literal("filter"), query: z.string().max(500) }),
@@ -18,7 +18,7 @@ export type LinkContext = {
 export type ResolvedLink = { href: string; external: boolean };
 
 export function categoryHref(category: { slug: string; parentId: string | null }): string {
-  return `/jerseys?${category.parentId ? "club" : "category"}=${category.slug}`;
+  return `/cards?${category.parentId ? "set" : "category"}=${category.slug}`;
 }
 
 /** Null when there is nothing to link to, so the item is left out instead of broken. */
@@ -38,7 +38,7 @@ export function resolveLink(link: unknown, { categories, pages }: LinkContext): 
       return { href: page.systemKey === "home" ? "/" : `/${page.slug}`, external: false };
     }
     case "filter":
-      return { href: `/jerseys?${new URLSearchParams(target.query)}`, external: false };
+      return { href: `/cards?${new URLSearchParams(target.query)}`, external: false };
     case "url":
       return { href: target.url, external: true };
     default:

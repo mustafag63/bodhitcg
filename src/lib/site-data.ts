@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { type Category, type Jersey, matchesCategory } from "./catalog";
-import { loadCategories, loadJerseys, loadLists } from "./catalog-data";
+import { type Category, type Product, matchesCategory } from "./catalog";
+import { loadCategories, loadProducts, loadLists } from "./catalog-data";
 import { type DisplayFont, type Theme } from "./theme";
 import { publicDb } from "./supabase/public";
 
@@ -45,11 +45,11 @@ export async function getSite() {
   };
 }
 
-export async function getJerseys(): Promise<Jersey[]> {
+export async function getProducts(): Promise<Product[]> {
   "use cache";
   cacheTag(SITE_TAG);
   cacheLife("hours");
-  return loadJerseys(publicDb());
+  return loadProducts(publicDb());
 }
 
 export async function getLists() {
@@ -67,41 +67,41 @@ export async function getNow(): Promise<number> {
   return Date.now();
 }
 
-export async function getJersey(slug: string) {
+export async function getProduct(slug: string) {
   "use cache";
   cacheTag(SITE_TAG);
   cacheLife("hours");
 
-  const jersey = (await getJerseys()).find((j) => j.slug === slug);
-  if (!jersey) return null;
+  const product = (await getProducts()).find((p) => p.slug === slug);
+  if (!product) return null;
   const { data, error } = await publicDb()
-    .from("jerseys")
+    .from("products")
     .select("condition_notes_nl, condition_notes_en, description_nl, description_en")
-    .eq("id", jersey.id)
+    .eq("id", product.id)
     .maybeSingle();
-  if (error) throw new Error(`Loading the jersey failed: ${error.message}`);
+  if (error) throw new Error(`Loading the product failed: ${error.message}`);
   if (!data) return null;
   return {
-    ...jersey,
+    ...product,
     notes: { nl: data.condition_notes_nl, en: data.condition_notes_en },
     description: { nl: data.description_nl, en: data.description_en },
   };
 }
 
-export type CompetitionGroup = { category: Category; clubs: Category[] };
+export type SetGroup = { category: Category; sets: Category[] };
 
-/** The competitions menu: leagues and countries with the clubs that have jerseys right now. */
-export async function getCompetitions(): Promise<CompetitionGroup[]> {
+/** The sets menu: every era or series with the sets that have products right now. */
+export async function getSets(): Promise<SetGroup[]> {
   "use cache";
   cacheTag(SITE_TAG);
   cacheLife("hours");
 
-  const [{ categories }, jerseys] = await Promise.all([getSite(), getJerseys()]);
+  const [{ categories }, products] = await Promise.all([getSite(), getProducts()]);
   const clock = { newInDays: 0, now: 0 };
   const visible = categories.filter(
-    (c) => !c.rule && c.showInMenu && jerseys.some((j) => matchesCategory(j, c, clock)),
+    (c) => !c.rule && c.showInMenu && products.some((p) => matchesCategory(p, c, clock)),
   );
   return visible
     .filter((c) => !c.parentId)
-    .map((category) => ({ category, clubs: visible.filter((c) => c.parentId === category.id) }));
+    .map((category) => ({ category, sets: visible.filter((c) => c.parentId === category.id) }));
 }

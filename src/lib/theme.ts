@@ -1,18 +1,20 @@
-/** Near-black used for dark surfaces and body text. Keep in sync with --color-ink in globals.css. */
-export const INK = "#0e0f12";
+/** The aubergine black behind everything, also used as dark text on light colors. Keep in sync with --color-ink in globals.css. */
+export const INK = "#14101f";
 const WHITE = "#ffffff";
 const BLACK = "#000000";
 const AA_TEXT = 4.5;
 
+/** Archivo is also the body font, so the heading version is set wide and heavy. */
 export const DISPLAY_FONTS = {
-  bebas: "var(--font-bebas)",
-  oswald: "var(--font-oswald)",
+  archivo: { family: "var(--font-archivo)", weight: "800", stretch: "125%" },
+  bricolage: { family: "var(--font-bricolage)", weight: "800", stretch: "100%" },
+  bebas: { family: "var(--font-bebas)", weight: "400", stretch: "100%" },
 } as const;
 
 export type DisplayFont = keyof typeof DISPLAY_FONTS;
 export type Theme = { accent: string; displayFont: DisplayFont };
 
-export const DEFAULT_THEME: Theme = { accent: "#ffd60a", displayFont: "bebas" };
+export const DEFAULT_THEME: Theme = { accent: "#ffd60a", displayFont: "archivo" };
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((start) => {
@@ -44,10 +46,14 @@ export function themeToCssVars(theme: Theme): Record<`--${string}`, string> {
     ? theme.accent.toLowerCase()
     : DEFAULT_THEME.accent;
 
+  const font = DISPLAY_FONTS[theme.displayFont] ?? DISPLAY_FONTS.archivo;
+
   return {
     "--accent": accent,
     "--on-accent": readableTextOn(accent),
     "--accent-on-ink": contrastRatio(accent, INK) >= AA_TEXT ? accent : WHITE,
-    "--display-font": DISPLAY_FONTS[theme.displayFont] ?? DISPLAY_FONTS.bebas,
+    "--display-font": font.family,
+    "--display-weight": font.weight,
+    "--display-stretch": font.stretch,
   };
 }

@@ -93,132 +93,16 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"jersey_badges": {
-                  Row: {
-                    "badge_id": string,"jersey_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "badge_id": string,"jersey_id": string
-                  }
-                  Update: {
-                    "badge_id"?: string,"jersey_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "jersey_badges_badge_id_fkey"
-      columns: ["badge_id"]
-isOneToOne: false
-      referencedRelation: "list_options"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "jersey_badges_jersey_id_fkey"
-      columns: ["jersey_id"]
-isOneToOne: false
-      referencedRelation: "jerseys"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"jersey_categories": {
-                  Row: {
-                    "category_id": string,"jersey_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "category_id": string,"jersey_id": string
-                  }
-                  Update: {
-                    "category_id"?: string,"jersey_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "jersey_categories_category_id_fkey"
-      columns: ["category_id"]
-isOneToOne: false
-      referencedRelation: "categories"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "jersey_categories_jersey_id_fkey"
-      columns: ["jersey_id"]
-isOneToOne: false
-      referencedRelation: "jerseys"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"jersey_images": {
-                  Row: {
-                    "created_at": string,"height": number,"id": string,"jersey_id": string,"position": number,"preview_path": string | null,"storage_path": string,"width": number
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "created_at"?: string,"height": number,"id"?: string,"jersey_id": string,"position"?: number,"preview_path"?: string | null,"storage_path": string,"width": number
-                  }
-                  Update: {
-                    "created_at"?: string,"height"?: number,"id"?: string,"jersey_id"?: string,"position"?: number,"preview_path"?: string | null,"storage_path"?: string,"width"?: number
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "jersey_images_jersey_id_fkey"
-      columns: ["jersey_id"]
-isOneToOne: false
-      referencedRelation: "jerseys"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"jerseys": {
-                  Row: {
-                    "club_id": string,"condition_id": string | null,"condition_notes_en": string,"condition_notes_nl": string,"created_at": string,"deleted_at": string | null,"description_en": string,"description_nl": string,"featured": boolean,"id": string,"is_retro": boolean,"player_name": string | null,"player_number": string | null,"price_eur": number | null,"sale_price_eur": number | null,"season_id": string | null,"size_id": string | null,"slug": string,"status": string,"type_id": string | null,"updated_at": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "club_id": string,"condition_id"?: string | null,"condition_notes_en"?: string,"condition_notes_nl"?: string,"created_at"?: string,"deleted_at"?: string | null,"description_en"?: string,"description_nl"?: string,"featured"?: boolean,"id"?: string,"is_retro"?: boolean,"player_name"?: string | null,"player_number"?: string | null,"price_eur"?: number | null,"sale_price_eur"?: number | null,"season_id"?: string | null,"size_id"?: string | null,"slug": string,"status"?: string,"type_id"?: string | null,"updated_at"?: string
-                  }
-                  Update: {
-                    "club_id"?: string,"condition_id"?: string | null,"condition_notes_en"?: string,"condition_notes_nl"?: string,"created_at"?: string,"deleted_at"?: string | null,"description_en"?: string,"description_nl"?: string,"featured"?: boolean,"id"?: string,"is_retro"?: boolean,"player_name"?: string | null,"player_number"?: string | null,"price_eur"?: number | null,"sale_price_eur"?: number | null,"season_id"?: string | null,"size_id"?: string | null,"slug"?: string,"status"?: string,"type_id"?: string | null,"updated_at"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "jerseys_club_id_fkey"
-      columns: ["club_id"]
-isOneToOne: false
-      referencedRelation: "categories"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "jerseys_condition_id_fkey"
-      columns: ["condition_id"]
-isOneToOne: false
-      referencedRelation: "list_options"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "jerseys_season_id_fkey"
-      columns: ["season_id"]
-isOneToOne: false
-      referencedRelation: "list_options"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "jerseys_size_id_fkey"
-      columns: ["size_id"]
-isOneToOne: false
-      referencedRelation: "list_options"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "jerseys_type_id_fkey"
-      columns: ["type_id"]
-isOneToOne: false
-      referencedRelation: "list_options"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"list_options": {
                   Row: {
-                    "color": string | null,"created_at": string,"deleted_at": string | null,"id": string,"list": string,"name_en": string,"name_nl": string,"position": number,"slug": string
+                    "color": string | null,"created_at": string,"deleted_at": string | null,"form": string | null,"id": string,"list": string,"name_en": string,"name_nl": string,"position": number,"slug": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "color"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"id"?: string,"list": string,"name_en"?: string,"name_nl": string,"position"?: number,"slug": string
+                    "color"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"form"?: string | null,"id"?: string,"list": string,"name_en"?: string,"name_nl": string,"position"?: number,"slug": string
                   }
                   Update: {
-                    "color"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"id"?: string,"list"?: string,"name_en"?: string,"name_nl"?: string,"position"?: number,"slug"?: string
+                    "color"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"form"?: string | null,"id"?: string,"list"?: string,"name_en"?: string,"name_nl"?: string,"position"?: number,"slug"?: string
                   }
                   Relationships: [
                     
@@ -265,16 +149,144 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"site_settings": {
+                },"product_badges": {
                   Row: {
-                    "accent_color": string,"announcement_active": boolean,"announcement_en": string,"announcement_nl": string,"copyright_en": string,"copyright_nl": string,"default_og_image_path": string | null,"display_font": string,"email": string,"favicon_path": string | null,"footer_contact_en": string,"footer_contact_nl": string,"id": boolean,"instagram_handle": string,"logo_path": string | null,"message_template_en": string,"message_template_nl": string,"new_in_days": number,"site_name": string,"social_links": NonNullable<Json>,"updated_at": string,"whatsapp_number": string
+                    "badge_id": string,"product_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accent_color"?: string,"announcement_active"?: boolean,"announcement_en"?: string,"announcement_nl"?: string,"copyright_en"?: string,"copyright_nl"?: string,"default_og_image_path"?: string | null,"display_font"?: string,"email"?: string,"favicon_path"?: string | null,"footer_contact_en"?: string,"footer_contact_nl"?: string,"id"?: boolean,"instagram_handle"?: string,"logo_path"?: string | null,"message_template_en"?: string,"message_template_nl"?: string,"new_in_days"?: number,"site_name"?: string,"social_links"?: NonNullable<Json>,"updated_at"?: string,"whatsapp_number"?: string
+                    "badge_id": string,"product_id": string
                   }
                   Update: {
-                    "accent_color"?: string,"announcement_active"?: boolean,"announcement_en"?: string,"announcement_nl"?: string,"copyright_en"?: string,"copyright_nl"?: string,"default_og_image_path"?: string | null,"display_font"?: string,"email"?: string,"favicon_path"?: string | null,"footer_contact_en"?: string,"footer_contact_nl"?: string,"id"?: boolean,"instagram_handle"?: string,"logo_path"?: string | null,"message_template_en"?: string,"message_template_nl"?: string,"new_in_days"?: number,"site_name"?: string,"social_links"?: NonNullable<Json>,"updated_at"?: string,"whatsapp_number"?: string
+                    "badge_id"?: string,"product_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_badges_badge_id_fkey"
+      columns: ["badge_id"]
+isOneToOne: false
+      referencedRelation: "list_options"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_badges_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"product_categories": {
+                  Row: {
+                    "category_id": string,"product_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category_id": string,"product_id": string
+                  }
+                  Update: {
+                    "category_id"?: string,"product_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_categories_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "product_categories_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"product_images": {
+                  Row: {
+                    "created_at": string,"height": number,"id": string,"position": number,"preview_path": string | null,"product_id": string,"storage_path": string,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"height": number,"id"?: string,"position"?: number,"preview_path"?: string | null,"product_id": string,"storage_path": string,"width": number
+                  }
+                  Update: {
+                    "created_at"?: string,"height"?: number,"id"?: string,"position"?: number,"preview_path"?: string | null,"product_id"?: string,"storage_path"?: string,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_images_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: false
+      referencedRelation: "products"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"products": {
+                  Row: {
+                    "card_number": string | null,"cert_number": string | null,"condition_id": string | null,"condition_notes_en": string,"condition_notes_nl": string,"created_at": string,"deleted_at": string | null,"description_en": string,"description_nl": string,"featured": boolean,"grade": number | null,"grader_id": string | null,"id": string,"is_first_edition": boolean,"is_holo": boolean,"is_reverse_holo": boolean,"is_shadowless": boolean,"language_id": string | null,"name": string,"price_eur": number | null,"quantity": number,"rarity_id": string | null,"reserved_quantity": number,"sale_price_eur": number | null,"sealed_kind_id": string | null,"set_id": string | null,"slug": string,"status": string,"type_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "card_number"?: string | null,"cert_number"?: string | null,"condition_id"?: string | null,"condition_notes_en"?: string,"condition_notes_nl"?: string,"created_at"?: string,"deleted_at"?: string | null,"description_en"?: string,"description_nl"?: string,"featured"?: boolean,"grade"?: number | null,"grader_id"?: string | null,"id"?: string,"is_first_edition"?: boolean,"is_holo"?: boolean,"is_reverse_holo"?: boolean,"is_shadowless"?: boolean,"language_id"?: string | null,"name": string,"price_eur"?: number | null,"quantity"?: number,"rarity_id"?: string | null,"reserved_quantity"?: number,"sale_price_eur"?: number | null,"sealed_kind_id"?: string | null,"set_id"?: string | null,"slug": string,"status"?: never,"type_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "card_number"?: string | null,"cert_number"?: string | null,"condition_id"?: string | null,"condition_notes_en"?: string,"condition_notes_nl"?: string,"created_at"?: string,"deleted_at"?: string | null,"description_en"?: string,"description_nl"?: string,"featured"?: boolean,"grade"?: number | null,"grader_id"?: string | null,"id"?: string,"is_first_edition"?: boolean,"is_holo"?: boolean,"is_reverse_holo"?: boolean,"is_shadowless"?: boolean,"language_id"?: string | null,"name"?: string,"price_eur"?: number | null,"quantity"?: number,"rarity_id"?: string | null,"reserved_quantity"?: number,"sale_price_eur"?: number | null,"sealed_kind_id"?: string | null,"set_id"?: string | null,"slug"?: string,"status"?: never,"type_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "products_condition_id_fkey"
+      columns: ["condition_id"]
+isOneToOne: false
+      referencedRelation: "list_options"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "products_grader_id_fkey"
+      columns: ["grader_id"]
+isOneToOne: false
+      referencedRelation: "list_options"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "products_language_id_fkey"
+      columns: ["language_id"]
+isOneToOne: false
+      referencedRelation: "list_options"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "products_rarity_id_fkey"
+      columns: ["rarity_id"]
+isOneToOne: false
+      referencedRelation: "list_options"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "products_sealed_kind_id_fkey"
+      columns: ["sealed_kind_id"]
+isOneToOne: false
+      referencedRelation: "list_options"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "products_set_id_fkey"
+      columns: ["set_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "products_type_id_fkey"
+      columns: ["type_id"]
+isOneToOne: false
+      referencedRelation: "list_options"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"site_settings": {
+                  Row: {
+                    "accent_color": string,"announcement_active": boolean,"announcement_en": string,"announcement_nl": string,"copyright_en": string,"copyright_nl": string,"default_og_image_path": string | null,"disclaimer_en": string,"disclaimer_nl": string,"display_font": string,"email": string,"favicon_path": string | null,"footer_contact_en": string,"footer_contact_nl": string,"id": boolean,"instagram_handle": string,"logo_path": string | null,"message_template_en": string,"message_template_nl": string,"new_in_days": number,"site_name": string,"social_links": NonNullable<Json>,"updated_at": string,"whatsapp_number": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accent_color"?: string,"announcement_active"?: boolean,"announcement_en"?: string,"announcement_nl"?: string,"copyright_en"?: string,"copyright_nl"?: string,"default_og_image_path"?: string | null,"disclaimer_en"?: string,"disclaimer_nl"?: string,"display_font"?: string,"email"?: string,"favicon_path"?: string | null,"footer_contact_en"?: string,"footer_contact_nl"?: string,"id"?: boolean,"instagram_handle"?: string,"logo_path"?: string | null,"message_template_en"?: string,"message_template_nl"?: string,"new_in_days"?: number,"site_name"?: string,"social_links"?: NonNullable<Json>,"updated_at"?: string,"whatsapp_number"?: string
+                  }
+                  Update: {
+                    "accent_color"?: string,"announcement_active"?: boolean,"announcement_en"?: string,"announcement_nl"?: string,"copyright_en"?: string,"copyright_nl"?: string,"default_og_image_path"?: string | null,"disclaimer_en"?: string,"disclaimer_nl"?: string,"display_font"?: string,"email"?: string,"favicon_path"?: string | null,"footer_contact_en"?: string,"footer_contact_nl"?: string,"id"?: boolean,"instagram_handle"?: string,"logo_path"?: string | null,"message_template_en"?: string,"message_template_nl"?: string,"new_in_days"?: number,"site_name"?: string,"social_links"?: NonNullable<Json>,"updated_at"?: string,"whatsapp_number"?: string
                   }
                   Relationships: [
                     
@@ -285,17 +297,22 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "purge_trash":
+            "adjust_stock":
+{ Args: { "p_id": string,"p_reserved": number,"p_stock": number }; Returns: {
+              "quantity": number,"reserved_quantity": number
+            }[]
+                           },
+"purge_trash":
 { Args: { "p_days": number }; Returns: number
                            },
 "register_login_attempt":
 { Args: { "p_ip_hash": string,"p_per_ip": number,"p_site_wide": number,"p_window": string }; Returns: boolean
                            },
-"save_jersey":
-{ Args: { "p_badge_ids": (string)[],"p_category_ids": (string)[],"p_id": string,"p_images": Json,"p_jersey": Json }; Returns: string
-                           },
 "save_order":
 { Args: { "p_ids": (string)[],"p_table": string }; Returns: undefined
+                           },
+"save_product":
+{ Args: { "p_badge_ids": (string)[],"p_category_ids": (string)[],"p_id": string,"p_images": Json,"p_product": Json }; Returns: string
                            },
 "unused_files":
 { Args: Record<PropertyKey, never>; Returns: string[]

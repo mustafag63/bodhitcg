@@ -1,9 +1,9 @@
-// Sample content, so the design can be judged before real jerseys are added.
+// Sample content, so the design can be judged before real products are added.
 //   pnpm seed            add or refresh the samples
 //   pnpm seed --remove   remove the samples again, and nothing else
 import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
-import { jerseySlug } from "../src/lib/slug";
+import { productSlug, slugify } from "../src/lib/slug";
 import type { Database } from "../src/lib/supabase/types";
 
 const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
@@ -13,7 +13,7 @@ if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
 const db = createClient<Database>(SUPABASE_URL, SUPABASE_SECRET_KEY, {
   auth: { persistSession: false },
 });
-const bucket = db.storage.from("jerseys");
+const bucket = db.storage.from("products");
 
 /** Everything the seed creates lives under this folder or carries this prefix. */
 const PREFIX = "sample";
@@ -23,70 +23,75 @@ function must<T>({ data, error }: { data: T; error: { message: string } | null }
   return data as NonNullable<T>;
 }
 
-// Artwork: plain shirts in club colors, without crests or sponsors ------------
+// Artwork: made-up cards and boxes with plain shapes. No real card art, names or logos. -----
 
-type Pattern = "plain" | "stripes" | "hoops" | "band";
-type Kit = { body: string; sleeve: string; trim: string; pattern?: Pattern; accent?: string };
+type Art = { from: string; to: string; shape: "peaks" | "waves" | "rays" | "orbs" };
 
-const OUTLINE =
-  "M430 250 L300 310 L130 560 L290 680 L350 600 L350 1230 Q600 1270 850 1230 L850 600 L910 680 L1070 560 L900 310 L770 250 Q600 400 430 250 Z";
-
-function shirtSvg(kit: Kit, side: "front" | "back") {
-  const accent = kit.accent ?? kit.trim;
-  const pattern = {
-    plain: "",
-    band: `<rect x="480" y="200" width="240" height="1100" fill="${accent}"/>`,
-    stripes: [350, 550, 750]
-      .map((x) => `<rect x="${x}" y="200" width="100" height="1100" fill="${accent}"/>`)
+function scene({ shape }: Art, w: number, h: number) {
+  const at = (x: number, y: number) => `${(x * w).toFixed(0)} ${(y * h).toFixed(0)}`;
+  return {
+    peaks: `<circle cx="${w * 0.7}" cy="${h * 0.28}" r="${w * 0.13}" fill="#fff" opacity=".85"/>
+      <path d="M${at(0, 0.85)} L${at(0.3, 0.35)} L${at(0.55, 0.75)} L${at(0.75, 0.48)} L${at(1, 0.8)} L${at(1, 1)} L${at(0, 1)} Z" fill="#000" opacity=".35"/>
+      <path d="M${at(0, 1)} L${at(0.2, 0.62)} L${at(0.45, 0.9)} L${at(0.65, 0.66)} L${at(1, 1)} Z" fill="#000" opacity=".4"/>`,
+    waves: [0.4, 0.55, 0.7, 0.85]
+      .map((y, i) => `<path d="M${at(0, y)} Q${at(0.25, y - 0.14)} ${at(0.5, y)} T${at(1, y)} L${at(1, 1)} L${at(0, 1)} Z" fill="#fff" opacity="${0.12 + i * 0.07}"/>`)
       .join(""),
-    hoops: [420, 660, 900, 1140]
-      .map((y) => `<rect x="350" y="${y}" width="500" height="120" fill="${accent}"/>`)
+    rays: `${Array.from({ length: 12 }, (_, i) => `<path d="M${at(0.5, 0.5)} L${at(0.47, -0.7)} L${at(0.53, -0.7)} Z" transform="rotate(${i * 30} ${w / 2} ${h / 2})" fill="#fff" opacity=".3"/>`).join("")}
+      <circle cx="${w / 2}" cy="${h / 2}" r="${w * 0.16}" fill="#fff" opacity=".9"/>`,
+    orbs: [[0.3, 0.35, 0.2], [0.68, 0.3, 0.12], [0.6, 0.68, 0.24], [0.24, 0.76, 0.1]]
+      .map(([x, y, r], i) => `<circle cx="${x * w}" cy="${y * h}" r="${r * w}" fill="#fff" opacity="${0.25 + i * 0.12}"/>`)
       .join(""),
-  }[kit.pattern ?? "plain"];
-  const collar =
-    side === "front"
-      ? `<path d="M430 250 Q600 400 770 250" fill="none" stroke="${kit.trim}" stroke-width="30"/>`
-      : `<path d="M430 250 Q600 320 770 250 Q600 400 430 250 Z" fill="${kit.body}"/><path d="M430 250 Q600 320 770 250" fill="none" stroke="${kit.trim}" stroke-width="30"/>`;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500">
-    <defs>
-      <clipPath id="shirt"><path d="${OUTLINE}"/></clipPath>
-      <linearGradient id="fold" x1="0" x2="1">
-        <stop offset="0" stop-opacity=".22"/><stop offset=".3" stop-opacity="0"/>
-        <stop offset=".7" stop-opacity="0"/><stop offset="1" stop-opacity=".22"/>
-      </linearGradient>
-    </defs>
-    <rect width="1200" height="1500" fill="#e6e8ec"/>
-    <ellipse cx="600" cy="1290" rx="310" ry="26" fill="#0e0f12" opacity=".14"/>
-    <g clip-path="url(#shirt)">
-      <rect width="1200" height="1500" fill="${kit.body}"/>
-      ${pattern}
-      <path d="M430 250 L300 310 L100 560 L290 700 L350 600 L350 420 Z" fill="${kit.sleeve}"/>
-      <path d="M770 250 L900 310 L1100 560 L910 700 L850 600 L850 420 Z" fill="${kit.sleeve}"/>
-      <path d="M130 560 L290 680" stroke="${kit.trim}" stroke-width="44"/>
-      <path d="M1070 560 L910 680" stroke="${kit.trim}" stroke-width="44"/>
-      <rect x="350" y="250" width="500" height="1050" fill="url(#fold)"/>
-      ${collar}
-    </g>
-    <path d="${OUTLINE}" fill="none" stroke="#0e0f12" stroke-opacity=".18" stroke-width="4"/>
-  </svg>`;
+  }[shape];
 }
 
-function slideSvg(kits: Kit[]) {
-  const shirts = kits
-    .map((kit, i) => {
-      const inner = shirtSvg(kit, "front")
-        .replace('<rect width="1200" height="1500" fill="#e6e8ec"/>', "")
-        .replaceAll('"shirt"', `"shirt${i}"`)
-        .replaceAll("#shirt", `#shirt${i}`)
-        .replaceAll('"fold"', `"fold${i}"`)
-        .replaceAll("#fold", `#fold${i}`)
-        .replace('width="1200" height="1500"', `x="${620 + i * 330}" y="20" width="704" height="880"`);
-      return inner;
-    })
+const gradient = (art: Art, id: string) =>
+  `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${art.from}"/><stop offset="1" stop-color="${art.to}"/></linearGradient>`;
+const svg = (w: number, h: number, body: string, defs = "") =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${defs}</defs>${body}</svg>`;
+
+/** 63 by 88, like a real card. */
+const CARD = { w: 1008, h: 1408 };
+
+function cardBody(art: Art, id: string) {
+  const { w, h } = CARD;
+  return `<rect width="${w}" height="${h}" rx="48" fill="#e9e4f2"/>
+    <rect x="36" y="36" width="${w - 72}" height="${h - 72}" rx="24" fill="url(#${id})"/>
+    <svg x="84" y="180" width="${w - 168}" height="600" viewBox="0 0 840 600"><rect width="840" height="600" fill="#000" opacity=".18"/>${scene(art, 840, 600)}</svg>
+    <rect x="84" y="84" width="420" height="56" rx="12" fill="#fff" opacity=".9"/><circle cx="${w - 118}" cy="112" r="32" fill="#fff" opacity=".9"/>
+    ${[850, 920, 990, 1130, 1200].map((y, i) => `<rect x="84" y="${y}" width="${[840, 780, 520, 840, 620][i]}" height="32" rx="10" fill="#fff" opacity="${i < 3 ? 0.55 : 0.35}"/>`).join("")}`;
+}
+const cardFront = (art: Art) => svg(CARD.w, CARD.h, cardBody(art, "g"), gradient(art, "g"));
+const cardBack = () =>
+  svg(CARD.w, CARD.h, `<rect width="${CARD.w}" height="${CARD.h}" rx="48" fill="#e9e4f2"/><rect x="36" y="36" width="${CARD.w - 72}" height="${CARD.h - 72}" rx="24" fill="#3b2d63"/>
+    ${[460, 360, 260, 160].map((r, i) => `<rect x="${504 - r * 0.8}" y="${704 - r * 1.15}" width="${r * 1.6}" height="${r * 2.3}" rx="${r / 6}" fill="none" stroke="#fff" stroke-width="10" opacity="${0.2 + i * 0.15}"/>`).join("")}`);
+
+function slab(art: Art, label: string) {
+  const [w, h] = [1000, 1620];
+  return svg(w, h, `<rect width="${w}" height="${h}" fill="#2b2240"/><rect x="60" y="50" width="880" height="1520" rx="50" fill="#f4f6fa" opacity=".92"/>
+    <rect x="110" y="100" width="780" height="210" rx="14" fill="#fff" stroke="#8b7fb0" stroke-width="10"/>
+    <text x="150" y="200" font-family="Helvetica, Arial" font-weight="700" font-size="60" fill="#2b2240">SAMPLE</text>
+    <text x="150" y="270" font-family="Helvetica, Arial" font-size="44" fill="#5d5478">Not a real slab</text>
+    <text x="850" y="250" text-anchor="end" font-family="Helvetica, Arial" font-weight="700" font-size="130" fill="#2b2240">${label}</text>
+    <svg x="130" y="370" width="740" height="1034" viewBox="0 0 ${CARD.w} ${CARD.h}">${cardBody(art, "g")}</svg>`, gradient(art, "g"));
+}
+
+function box(art: Art) {
+  return svg(1200, 1200, `<rect width="1200" height="1200" fill="#2b2240"/><ellipse cx="600" cy="1010" rx="430" ry="46" fill="#000" opacity=".4"/>
+    <path d="M180 330 L760 250 L760 1000 L180 930 Z" fill="url(#g)"/><path d="M760 250 L1020 340 L1020 930 L760 1000 Z" fill="${art.to}"/><path d="M760 250 L1020 340 L1020 930 L760 1000 Z" fill="#000" opacity=".35"/>
+    <path d="M180 330 L440 270 L1020 340 L760 250 Z" fill="#fff" opacity=".35"/>
+    <svg x="240" y="400" width="460" height="420" viewBox="0 0 460 420">${scene(art, 460, 420)}</svg>
+    <path d="M240 860 L700 890 L700 920 L240 890 Z" fill="#fff" opacity=".8"/>`, gradient(art, "g"));
+}
+
+function fan(arts: Art[], w: number, h: number) {
+  const each = h * 0.5;
+  const middle = (arts.length - 1) / 2;
+  return arts
+    .map((art, i) => `<g transform="translate(${w * 0.67 + (i - middle) * each * 0.62} ${h * 0.55 + Math.abs(i - middle) * 34}) rotate(${(i - middle) * 11}) scale(${(each * 1.4) / CARD.h}) translate(${-CARD.w / 2} ${-CARD.h / 2})">${cardBody(art, `g${i}`)}</g>`)
     .join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="1600" height="900" fill="#1b1d23"/>${shirts}</svg>`;
 }
+const slide = (arts: Art[]) =>
+  svg(1800, 1000, `<rect width="1800" height="1000" fill="#14101f"/>${fan(arts, 1800, 1000)}`, arts.map((a, i) => gradient(a, `g${i}`)).join(""));
 
 async function upload(path: string, body: Buffer, contentType: string) {
   must(await bucket.upload(path, body, { contentType, upsert: true, cacheControl: "31536000" }), path);
@@ -94,151 +99,138 @@ async function upload(path: string, body: Buffer, contentType: string) {
 
 // Content ---------------------------------------------------------------------
 
-const groups = [
-  { slug: "eredivisie", nl: "Eredivisie", en: "Eredivisie", clubs: ["Ajax", "Feyenoord", "PSV"] },
-  { slug: "premier-league", nl: "Premier League", en: "Premier League", clubs: ["Arsenal"] },
-  { slug: "la-liga", nl: "La Liga", en: "La Liga", clubs: ["FC Barcelona"] },
-  { slug: "serie-a", nl: "Serie A", en: "Serie A", clubs: ["AC Milan"] },
-  { slug: "bundesliga", nl: "Bundesliga", en: "Bundesliga", clubs: ["Borussia Dortmund"] },
+const ART: Record<string, Art> = {
+  ember: { from: "#ff8a3d", to: "#b3163c", shape: "peaks" },
+  tide: { from: "#45c4f5", to: "#1a3fb0", shape: "waves" },
+  volt: { from: "#ffe14d", to: "#e08a00", shape: "rays" },
+  moss: { from: "#7ddc6f", to: "#0f7a5a", shape: "orbs" },
+  dusk: { from: "#b78bff", to: "#4a1fa8", shape: "rays" },
+  rose: { from: "#ff9fc6", to: "#b02a7c", shape: "orbs" },
+  steel: { from: "#c3cede", to: "#55627c", shape: "peaks" },
+};
+
+/** Sets used by the samples. The eras are part of the starter content. */
+const sets = [
+  { slug: "151", name: "151", era: "scarlet-violet" },
+  { slug: "obsidian-flames", name: "Obsidian Flames", era: "scarlet-violet" },
+  { slug: "evolving-skies", name: "Evolving Skies", era: "sword-shield" },
+  { slug: "base-set", name: "Base Set", era: "vintage" },
+  { slug: "jungle", name: "Jungle", era: "vintage" },
 ];
 
 type Sample = {
-  club: string;
-  season: string;
-  type: string;
-  typeName: string;
-  condition: string;
-  size: string;
+  name: string;
+  type: "single" | "graded" | "sealed" | "lot";
+  set?: string;
+  number?: string;
+  language?: string;
+  rarity?: string;
+  condition?: string;
+  kind?: string;
+  grader?: string;
+  grade?: number;
+  cert?: string;
+  variants?: ("is_holo" | "is_reverse_holo" | "is_first_edition" | "is_shadowless")[];
+  quantity?: number;
+  reserved?: number;
   price: number | null;
   sale?: number;
-  status?: "available" | "reserved" | "sold";
-  retro?: boolean;
   featured?: boolean;
-  player?: [name: string, number: string];
   badge?: string;
   daysAgo: number;
-  kit: Kit;
+  art: Art;
   notes?: [nl: string, en: string];
 };
 
 const samples: Sample[] = [
   {
-    club: "Ajax", season: "1995-96", type: "home", typeName: "Home", condition: "very-good", size: "l",
-    price: 120, retro: true, featured: true, badge: "rare", daysAgo: 2,
-    kit: { body: "#ffffff", sleeve: "#ffffff", trim: "#d2122e", pattern: "band" },
-    notes: ["Lichte slijtage aan de boord.", "Light wear on the collar."],
+    name: "Voorbeeld Vuurdraak ex", type: "single", set: "151", number: "199/165", language: "en",
+    rarity: "special-illustration-rare", condition: "near-mint", variants: ["is_holo"], price: 285, featured: true,
+    badge: "showpiece", daysAgo: 1, art: ART.ember,
+    notes: ["Strakke randen, één klein wit puntje op de achterkant.", "Clean edges, one tiny white dot on the back."],
   },
   {
-    club: "Feyenoord", season: "2024-25", type: "home", typeName: "Home", condition: "new-with-tags", size: "m",
-    price: 75, sale: 59, daysAgo: 1,
-    kit: { body: "#d2122e", sleeve: "#ffffff", trim: "#0e0f12", pattern: "plain" },
+    name: "Voorbeeld Zeeslang", type: "graded", set: "evolving-skies", number: "215/203", language: "en",
+    rarity: "hyper-secret-rare", grader: "psa", grade: 10, cert: "00000001", variants: ["is_holo"], price: 890,
+    featured: true, daysAgo: 2, art: ART.tide,
   },
   {
-    club: "PSV", season: "2023-24", type: "home", typeName: "Home", condition: "like-new", size: "l",
-    price: 55, daysAgo: 4,
-    kit: { body: "#ffffff", sleeve: "#d2122e", trim: "#d2122e", pattern: "stripes" },
+    name: "Voorbeeld Booster Box", type: "sealed", set: "obsidian-flames", language: "en", kind: "booster-box",
+    quantity: 6, reserved: 1, price: 165, sale: 149, daysAgo: 3, art: ART.dusk,
   },
   {
-    club: "Nederland", season: "1988-89", type: "home", typeName: "Home", condition: "good", size: "m",
-    price: null, retro: true, featured: true, badge: "rare", daysAgo: 6,
-    kit: { body: "#f36c21", sleeve: "#f36c21", trim: "#ffffff" },
-    notes: ["Kleine trekdraad op de rug, zie foto 2.", "Small pulled thread on the back, see photo 2."],
+    name: "Voorbeeld Donderwolk", type: "single", set: "base-set", number: "58/102", language: "en", rarity: "common",
+    condition: "lightly-played", variants: ["is_first_edition", "is_shadowless"], price: null, featured: true,
+    daysAgo: 5, art: ART.volt,
+    notes: ["Lichte slijtage langs de bovenrand.", "Light wear along the top edge."],
   },
   {
-    club: "FC Barcelona", season: "2008-09", type: "home", typeName: "Home", condition: "very-good", size: "xl",
-    price: 95, status: "reserved", retro: true, player: ["Messi", "10"], daysAgo: 9,
-    kit: { body: "#a50044", sleeve: "#004d98", trim: "#edbb00", pattern: "band", accent: "#004d98" },
+    name: "Voorbeeld Bloemengeest", type: "single", set: "151", number: "182/165", language: "jp",
+    rarity: "illustration-rare", condition: "mint", variants: ["is_holo"], quantity: 2, reserved: 2, price: 42,
+    daysAgo: 6, art: ART.rose,
   },
   {
-    club: "AC Milan", season: "2006-07", type: "away", typeName: "Away", condition: "very-good", size: "m",
-    price: 110, status: "sold", retro: true, daysAgo: 20,
-    kit: { body: "#ffffff", sleeve: "#ffffff", trim: "#c8102e" },
+    name: "Voorbeeld Boswachter", type: "single", set: "obsidian-flames", number: "012/197", language: "nl",
+    rarity: "uncommon", condition: "near-mint", variants: ["is_reverse_holo"], quantity: 4, price: 2.5, daysAgo: 8, art: ART.moss,
   },
   {
-    club: "Arsenal", season: "2005-06", type: "home", typeName: "Home", condition: "good", size: "l",
-    price: 85, sale: 70, retro: true, featured: true, daysAgo: 25,
-    kit: { body: "#7a1f3d", sleeve: "#7a1f3d", trim: "#c9a227" },
-    notes: ["Opdruk heeft kleine barstjes.", "Small cracks in the print."],
+    name: "Voorbeeld Nachtuil", type: "graded", set: "jungle", number: "10/64", language: "en", rarity: "holo-rare",
+    grader: "bgs", grade: 9.5, cert: "00000002", variants: ["is_holo", "is_first_edition"], quantity: 0, price: 640,
+    daysAgo: 18, art: ART.dusk,
   },
   {
-    club: "Borussia Dortmund", season: "2024-25", type: "training", typeName: "Training",
-    condition: "new-with-tags", size: "s", price: 40, daysAgo: 30,
-    kit: { body: "#fde100", sleeve: "#0e0f12", trim: "#0e0f12", pattern: "hoops", accent: "#f2d200" },
+    name: "Voorbeeld Trainer Box", type: "sealed", set: "151", language: "en", kind: "elite-trainer-box", quantity: 2,
+    price: 95, daysAgo: 21, art: ART.rose,
+  },
+  {
+    name: "Voorbeeld Vintage lot, 50 kaarten", type: "lot", language: "en", price: 75, sale: 60, daysAgo: 26, art: ART.steel,
+    notes: ["Gemengde staat, van Near Mint tot Moderately Played.", "Mixed condition, from Near Mint to Moderately Played."],
   },
 ];
 
-const sampleSlug = (s: Sample) =>
-  `${PREFIX}-${jerseySlug({ club: s.club, season: s.season, type: s.typeName })}`;
-const clubSlug = (club: string) => jerseySlug({ club });
-const sampleClubSlugs = [...groups.flatMap((g) => g.clubs), "Nederland"].map(clubSlug);
+const sampleSlug = (s: Sample) => `${PREFIX}-${productSlug({ name: s.name.replace("Voorbeeld ", ""), number: s.number })}`;
 
 async function removeSamples() {
   // Files first: if this stops halfway, running it again still finds the rows.
   for (const folder of [...samples.map(sampleSlug), "slides"]) {
     const files = must(await bucket.list(`${PREFIX}/${folder}`), "list files");
-    if (files.length) {
-      must(await bucket.remove(files.map((f) => `${PREFIX}/${folder}/${f.name}`)), "remove files");
-    }
+    if (files.length) must(await bucket.remove(files.map((f) => `${PREFIX}/${folder}/${f.name}`)), "remove files");
   }
-  must(await db.from("jerseys").delete().in("slug", samples.map(sampleSlug)).select("id"), "jerseys");
+  must(await db.from("products").delete().in("slug", samples.map(sampleSlug)).select("id"), "products");
   must(await db.from("hero_slides").delete().like("image_path", `${PREFIX}/%`).select("id"), "slides");
 
-  // Sample clubs and leagues go too, unless real jerseys or other clubs use them by now.
-  const inUse = new Set(
-    must(await db.from("jerseys").select("club_id"), "clubs in use").map((j) => j.club_id),
-  );
-  const linked = new Set(
-    must(await db.from("jersey_categories").select("category_id"), "links").map((l) => l.category_id),
-  );
-  const free = (id: string) => !inUse.has(id) && !linked.has(id);
-  const clubs = must(await db.from("categories").select("id").in("slug", sampleClubSlugs), "clubs");
+  // Sample sets go too, unless a real product uses them by now.
+  const inUse = new Set([
+    ...must(await db.from("products").select("set_id"), "sets in use").map((p) => p.set_id),
+    ...must(await db.from("product_categories").select("category_id"), "links").map((l) => l.category_id),
+  ]);
+  const found = must(await db.from("categories").select("id").in("slug", sets.map((s) => s.slug)), "sets");
   must(
-    await db.from("categories").delete().in("id", clubs.map((c) => c.id).filter(free)).select("id"),
-    "remove clubs",
-  );
-  const leagues = must(
-    await db.from("categories").select("id").in("slug", groups.map((g) => g.slug)),
-    "leagues",
-  );
-  const parents = new Set(
-    must(await db.from("categories").select("parent_id"), "parents").map((c) => c.parent_id),
-  );
-  must(
-    await db
-      .from("categories")
-      .delete()
-      .in("id", leagues.map((l) => l.id).filter((id) => free(id) && !parents.has(id)))
-      .select("id"),
-    "remove leagues",
+    await db.from("categories").delete().in("id", found.map((s) => s.id).filter((id) => !inUse.has(id))).select("id"),
+    "remove sets",
   );
   console.log("Samples removed.");
 }
 
-async function categoryId(slug: string, values: { name_nl: string; name_en: string; parent_id?: string; position: number }) {
-  // Existing categories are left as they are: the owner may have edited them.
-  const found = must(await db.from("categories").select("id").eq("slug", slug), slug);
-  if (found[0]) return found[0].id;
-  return must(await db.from("categories").insert({ slug, ...values }).select("id").single(), slug).id;
-}
-
 async function addSamples() {
-  const clubs = new Map<string, string>();
-  for (const [i, group] of groups.entries()) {
-    const parent = await categoryId(group.slug, { name_nl: group.nl, name_en: group.en, position: 10 + i });
-    for (const [n, club] of group.clubs.entries()) {
-      clubs.set(club, await categoryId(clubSlug(club), { name_nl: club, name_en: club, parent_id: parent, position: n }));
-    }
+  const categories = must(await db.from("categories").select("id, slug"), "categories");
+  const categoryId = (slug: string) => categories.find((c) => c.slug === slug)?.id;
+  const setIds = new Map<string, string>();
+  for (const [position, { slug, name, era }] of sets.entries()) {
+    // Existing sets are left as they are: the owner may have edited them.
+    const existing = categoryId(slug);
+    const id =
+      existing ??
+      must(
+        await db
+          .from("categories")
+          .insert({ slug, name_nl: name, name_en: name, parent_id: categoryId(era) ?? null, position })
+          .select("id")
+          .single(),
+        slug,
+      ).id;
+    setIds.set(slug, id);
   }
-  const national = must(
-    await db.from("categories").select("id").eq("slug", "national-teams").maybeSingle(),
-    "national-teams category",
-  );
-  clubs.set(
-    "Nederland",
-    await categoryId(clubSlug("Nederland"), {
-      name_nl: "Nederland", name_en: "Netherlands", parent_id: national?.id, position: 0,
-    }),
-  );
 
   const options = must(await db.from("list_options").select("id, list, slug"), "lists");
   const option = (list: string, slug: string) => {
@@ -246,31 +238,41 @@ async function addSamples() {
     if (!match) throw new Error(`The list "${list}" has no "${slug}"`);
     return match.id;
   };
+  const maybe = (list: string, slug?: string) => (slug ? option(list, slug) : null);
 
   for (const s of samples) {
     const slug = sampleSlug(s);
-    const jersey = must(
+    const has = (variant: NonNullable<Sample["variants"]>[number]) => s.variants?.includes(variant) ?? false;
+    const product = must(
       await db
-        .from("jerseys")
+        .from("products")
         .upsert(
           {
             slug,
-            club_id: clubs.get(s.club)!,
+            name: s.name,
             type_id: option("type", s.type),
-            season_id: option("season", s.season),
-            condition_id: option("condition", s.condition),
-            size_id: option("size", s.size),
-            is_retro: s.retro ?? false,
+            set_id: s.set ? setIds.get(s.set)! : null,
+            card_number: s.number ?? null,
+            language_id: maybe("language", s.language),
+            rarity_id: maybe("rarity", s.rarity),
+            condition_id: maybe("condition", s.condition),
+            sealed_kind_id: maybe("sealed_kind", s.kind),
+            grader_id: maybe("grader", s.grader),
+            grade: s.grade ?? null,
+            cert_number: s.cert ?? null,
+            is_holo: has("is_holo"),
+            is_reverse_holo: has("is_reverse_holo"),
+            is_first_edition: has("is_first_edition"),
+            is_shadowless: has("is_shadowless"),
+            quantity: s.quantity ?? 1,
+            reserved_quantity: s.reserved ?? 0,
             price_eur: s.price,
             sale_price_eur: s.sale ?? null,
-            status: s.status ?? "available",
             featured: s.featured ?? false,
-            player_name: s.player?.[0] ?? null,
-            player_number: s.player?.[1] ?? null,
             condition_notes_nl: s.notes?.[0] ?? "",
             condition_notes_en: s.notes?.[1] ?? "",
-            description_nl: "Dit is een voorbeeldshirt. Vervang het in de admin door een echt shirt.",
-            description_en: "This is a sample jersey. Replace it with a real one in the admin.",
+            description_nl: "Dit is een voorbeeld. Vervang het in de admin door een echt product.",
+            description_en: "This is a sample. Replace it with a real product in the admin.",
             created_at: new Date(Date.now() - s.daysAgo * 86_400_000).toISOString(),
             deleted_at: null,
           },
@@ -281,56 +283,54 @@ async function addSamples() {
       slug,
     );
 
+    const sides =
+      s.type === "sealed" ? [box(s.art)]
+      : s.type === "graded" ? [slab(s.art, String(s.grade)), cardBack()]
+      : s.type === "lot" ? [svg(1200, 1200, `<rect width="1200" height="1200" fill="#2b2240"/><g transform="translate(56 210)">${fan([ART.steel, ART.moss, ART.volt], 800, 800)}</g>`, [ART.steel, ART.moss, ART.volt].map((a, i) => gradient(a, `g${i}`)).join(""))]
+      : [cardFront(s.art), cardBack()];
     const images = [];
-    for (const [position, side] of (["front", "back"] as const).entries()) {
-      const art = sharp(Buffer.from(shirtSvg(s.kit, side)));
-      const path = `${PREFIX}/${slug}/${side}`;
-      await upload(`${path}.webp`, await art.clone().webp({ quality: 82 }).toBuffer(), "image/webp");
-      await upload(`${path}.jpg`, await art.clone().resize(800).jpeg({ quality: 78 }).toBuffer(), "image/jpeg");
-      images.push({
-        jersey_id: jersey.id, storage_path: `${path}.webp`, preview_path: `${path}.jpg`,
-        width: 1200, height: 1500, position,
-      });
+    for (const [position, side] of sides.entries()) {
+      const art = sharp(Buffer.from(side)).flatten({ background: "#211a31" });
+      const { width = 0, height = 0 } = await art.metadata();
+      const path = `${PREFIX}/${slug}/${position + 1}`;
+      await upload(`${path}.webp`, await art.clone().webp({ quality: 84 }).toBuffer(), "image/webp");
+      await upload(`${path}.jpg`, await art.clone().resize({ width: 700 }).jpeg({ quality: 80 }).toBuffer(), "image/jpeg");
+      images.push({ product_id: product.id, storage_path: `${path}.webp`, preview_path: `${path}.jpg`, width, height, position });
     }
-    must(await db.from("jersey_images").delete().eq("jersey_id", jersey.id).select("id"), "old images");
-    must(await db.from("jersey_images").insert(images).select("id"), "images");
-
-    const links = { jersey_id: jersey.id };
-    must(await db.from("jersey_badges").delete().eq("jersey_id", jersey.id).select(), "old badges");
+    must(await db.from("product_images").delete().eq("product_id", product.id).select("id"), "old images");
+    must(await db.from("product_images").insert(images).select("id"), "images");
+    must(await db.from("product_badges").delete().eq("product_id", product.id).select(), "old badges");
     if (s.badge) {
-      must(await db.from("jersey_badges").insert({ ...links, badge_id: option("badge", s.badge) }).select(), "badge");
+      must(await db.from("product_badges").insert({ product_id: product.id, badge_id: option("badge", s.badge) }).select(), "badge");
     }
     console.log(`  ${slug}`);
   }
 
-  const jerseysPage = must(
-    await db.from("pages").select("id").eq("system_key", "jerseys").single(),
-    "jerseys page",
-  );
-  const retro = must(await db.from("categories").select("id").eq("slug", "retro").maybeSingle(), "retro");
+  const page = must(await db.from("pages").select("id").eq("system_key", "cards").single(), "cards page");
+  const graded = categoryId("graded");
   const slides = [
     {
-      file: "new", kits: [samples[1].kit, samples[7].kit],
-      title_nl: "Vers van de plank", title_en: "Fresh off the rack",
-      subtitle_nl: "Nieuwe shirts, elke week aangevuld.", subtitle_en: "New jerseys, added every week.",
-      button_nl: "Bekijk alle shirts", button_en: "View all jerseys",
-      link: { type: "page", id: jerseysPage.id },
+      file: "cards", arts: [ART.tide, ART.ember, ART.dusk],
+      title_nl: "De kaart die nog mist", title_en: "The card you are missing",
+      subtitle_nl: "Losse kaarten en sealed, elke week aangevuld.", subtitle_en: "Singles and sealed, restocked every week.",
+      button_nl: "Bekijk alle kaarten", button_en: "View all cards",
+      link: { type: "page", id: page.id },
     },
     {
-      file: "retro", kits: [samples[6].kit, samples[3].kit],
-      title_nl: "Shirts met een verleden", title_en: "Jerseys with a past",
-      subtitle_nl: "Retro uit de jaren 80, 90 en 00.", subtitle_en: "Retro from the 80s, 90s and 00s.",
-      button_nl: "Bekijk retro", button_en: "View retro",
-      link: retro ? { type: "category", id: retro.id } : { type: "none" },
+      file: "graded", arts: [ART.volt, ART.rose, ART.moss],
+      title_nl: "Gegradeerd en veilig in de slab", title_en: "Graded and safe in the slab",
+      subtitle_nl: "PSA, BGS en CGC, met certificaatnummer.", subtitle_en: "PSA, BGS and CGC, with certificate number.",
+      button_nl: "Bekijk gegradeerd", button_en: "View graded",
+      link: graded ? { type: "category", id: graded } : { type: "none" },
     },
   ];
   must(await db.from("hero_slides").delete().like("image_path", `${PREFIX}/%`).select("id"), "old slides");
-  for (const [position, { file, kits, ...slide }] of slides.entries()) {
-    const image_path = `${PREFIX}/slides/${file}.webp`;
-    await upload(image_path, await sharp(Buffer.from(slideSvg(kits))).webp({ quality: 82 }).toBuffer(), "image/webp");
-    must(await db.from("hero_slides").insert({ ...slide, image_path, position }).select("id"), "slide");
+  for (const [position, { file, arts, ...values }] of slides.entries()) {
+    const image_path = `${PREFIX}/slides/${slugify(file)}.webp`;
+    await upload(image_path, await sharp(Buffer.from(slide(arts))).webp({ quality: 84 }).toBuffer(), "image/webp");
+    must(await db.from("hero_slides").insert({ ...values, image_path, position }).select("id"), "slide");
   }
-  console.log(`Added ${samples.length} sample jerseys and ${slides.length} slides.`);
+  console.log(`Added ${samples.length} sample products and ${slides.length} slides.`);
 }
 
 await (process.argv.includes("--remove") ? removeSamples() : addSamples());

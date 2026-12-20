@@ -1,5 +1,5 @@
-export function fillTemplate(template: string, values: { jersey: string; url: string }): string {
-  return template.replace(/\{(jersey|url)\}/g, (_, key: "jersey" | "url") => values[key]);
+export function fillTemplate(template: string, values: { product: string; url: string }): string {
+  return template.replace(/\{(product|url)\}/g, (_, key: "product" | "url") => values[key]);
 }
 
 /** WhatsApp opens with the message already typed. */
